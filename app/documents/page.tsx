@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate } from '@/lib/dates';
 import { ArrowLeft, FileText, Plus, Trash2, Search, ExternalLink, Tags, User, X, LayoutGrid, List, Eye, Edit2, Download } from 'lucide-react';
 import { getDownloadUrl } from '@/lib/utils';
 import Link from 'next/link';
@@ -80,7 +81,7 @@ export default function DocumentsPage() {
       setDocuments(data.sort((a: any, b: any) => b.createdAt?.toMillis() - a.createdAt?.toMillis()));
     } catch (e) {
       console.error(e);
-      toast.error(t('failedLoadDocs' as any) || 'Failed to load documents');
+      toast.error(t('failedLoadDocs'));
     } finally {
       setLoading(false);
     }
@@ -101,7 +102,7 @@ export default function DocumentsPage() {
 
   const handleSave = async () => {
     if (!formData.name) {
-      toast.error(t('nameRequired' as any) || 'Name is required');
+      toast.error(t('nameRequired'));
       return;
     }
     
@@ -120,14 +121,29 @@ export default function DocumentsPage() {
       }
       
       await setDoc(doc(db, 'documents', docId), payload, { merge: true });
-      toast.success(editingId ? (t('documentUpdated' as any) || 'Document updated') : (t('documentAdded' as any) || 'Document added'));
+      toast.success(editingId ? (t('documentUpdated')) : (t('documentAdded')));
       setIsAdding(false);
       setEditingId(null);
       setFormData({ name: '', url: '', category: 'General', clientName: '' });
       fetchDocuments();
     } catch (e) {
       console.error(e);
-      toast.error(editingId ? (t('failedUpdateDoc' as any) || 'Failed to update document') : (t('failedAddDoc' as any) || 'Failed to add document'));
+      toast.error(editingId ? (t('failedUpdateDoc')) : (t('failedAddDoc')));
+    }
+  };
+
+  const getCategoryLabel = (name?: string) => {
+    const category = categories.find(item => item.name === name);
+    if (category) return language === 'lo' && category.nameLo ? category.nameLo : category.name;
+
+    switch (name?.toLowerCase()) {
+      case undefined:
+      case '':
+      case 'general': return t('general');
+      case 'contract': return t('contract');
+      case 'report': return t('report');
+      case 'other': return t('other');
+      default: return name;
     }
   };
 
@@ -146,11 +162,11 @@ export default function DocumentsPage() {
   const handleDelete = async (id: string) => {
     try {
       await deleteDoc(doc(db, 'documents', id));
-      toast.success(t('documentDeleted' as any) || 'Document deleted');
+      toast.success(t('documentDeleted'));
       fetchDocuments();
     } catch (e) {
       console.error(e);
-      toast.error(t('deleteFailed' as any) || 'Failed to delete');
+      toast.error(t('deleteFailed'));
     }
   };
 
@@ -171,7 +187,7 @@ export default function DocumentsPage() {
             <div className="w-10 h-10 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-500 border border-amber-500/20">
                 <FileText size={20} />
             </div>
-            <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight">{t('documents' as any) || "Documents"}</h1>
+            <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight">{t('documents')}</h1>
           </div>
         </div>
       </header>
@@ -182,7 +198,7 @@ export default function DocumentsPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
             <input 
               type="text" 
-              placeholder={t('searchDocuments' as any) || "Search documents..."} 
+              placeholder={t('searchDocuments')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-white dark:bg-[#141417] border border-zinc-200 dark:border-white/5 rounded-2xl pl-12 pr-4 py-3.5 text-sm font-medium text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 shadow-sm"
@@ -204,23 +220,24 @@ export default function DocumentsPage() {
                   <List size={18} />
                 </button>
               </div>
-              <div className="flex-1 sm:w-48 relative">
+              <div className="min-w-0 flex-1 sm:w-48 relative">
                 <Dropdown
                     value={filterCategory}
                     onChange={(val) => setFilterCategory(val)}
                     options={[
-                        { label: t('allCategories' as any) || 'All Categories', value: 'all' },
+                        { label: t('allCategories'), value: 'all' },
                         ...categories.map(c => ({ 
                           label: (language === 'lo' && c.nameLo) ? c.nameLo : c.name, 
                           value: c.name 
                         }))
                     ]}
+                    menuClassName="w-full !min-w-0"
                     buttonClassName="w-full bg-white dark:bg-[#141417] border-zinc-200 dark:border-white/5 rounded-2xl px-4 py-3.5 text-sm font-medium text-zinc-900 dark:text-white"
                 />
             </div>
             <Link 
               href="/documents/categories" 
-              className="w-11 h-11 rounded-2xl bg-zinc-100 dark:bg-black/20 text-zinc-500 hover:text-amber-500 flex items-center justify-center transition-all border border-zinc-200 dark:border-white/5 overflow-hidden"
+              className="w-11 h-11 shrink-0 rounded-2xl bg-zinc-100 dark:bg-black/20 text-zinc-500 hover:text-amber-500 flex items-center justify-center transition-all border border-zinc-200 dark:border-white/5 overflow-hidden"
               title={t('manageCategories')}
             >
               <Tags size={18} />
@@ -245,7 +262,7 @@ export default function DocumentsPage() {
               <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-6 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText size={20} className="text-amber-500" />
-                  {editingId ? (t('editDocument' as any) || 'Edit Document') : (t('addNewDocument' as any) || 'Add New Document')}
+                  {editingId ? (t('editDocument')) : (t('addNewDocument'))}
                 </div>
                 <button 
                   onClick={() => { setIsAdding(false); setEditingId(null); setFormData({ name: '', url: '', category: 'General', clientName: '' }); }}
@@ -256,11 +273,11 @@ export default function DocumentsPage() {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{t('documentName' as any) || 'Document Name'}</label>
+                  <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{t('documentName')}</label>
                   <input 
                     value={formData.name}
                     onChange={e => setFormData({...formData, name: e.target.value})}
-                    placeholder="E.g. Q3 Proposal"
+                    placeholder={t('documentNameExample')}
                     className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20"
                   />
                 </div>
@@ -278,13 +295,13 @@ export default function DocumentsPage() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center justify-between">
-                    <span>{t('clientName' as any) || 'Client Name'}</span>
+                    <span>{t('clientName')}</span>
                     <button 
                       type="button" 
                       onClick={() => setShowClientList(true)}
                       className="flex items-center gap-1 text-amber-500 hover:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 px-2 py-0.5 rounded-full transition-colors font-black text-[9px] uppercase"
                     >
-                      <Plus size={10} strokeWidth={3} /> {t('select' as any) || 'Select'}
+                      <Plus size={10} strokeWidth={3} /> {t('select')}
                     </button>
                   </label>
                   <div className="relative">
@@ -294,7 +311,7 @@ export default function DocumentsPage() {
                       <input 
                         value={formData.clientName}
                         onChange={e => setFormData({...formData, clientName: e.target.value})}
-                        placeholder="Acme Corp"
+                        placeholder={t('companyExample')}
                         className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all font-medium"
                       />
                       
@@ -310,7 +327,7 @@ export default function DocumentsPage() {
                             </div>
                             <div className="overflow-y-auto p-2">
                               {clients.length === 0 ? (
-                                <div className="p-6 text-center text-sm text-zinc-500">{t('noClients' as any) || 'No clients found.'}</div>
+                                <div className="p-6 text-center text-sm text-zinc-500">{t('noClients')}</div>
                               ) : (
                                 clients.map(client => (
                                   <button 
@@ -338,12 +355,12 @@ export default function DocumentsPage() {
                   
                   <div className="flex items-center gap-4 text-xs font-bold text-zinc-400 uppercase py-2">
                     <div className="h-px bg-zinc-200 dark:bg-white/10 flex-1"></div>
-                    <span>{t('or' as any) || 'OR'}</span>
+                    <span>{t('or')}</span>
                     <div className="h-px bg-zinc-200 dark:bg-white/10 flex-1"></div>
                   </div>
 
                   <div className="space-y-2 text-left">
-                    <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{t('documentUrl' as any) || 'Document URL'} ({t('optional' as any) || 'Optional'})</label>
+                    <label className="text-xs font-bold text-zinc-500 uppercase tracking-wider">{t('documentUrl')} ({t('optional')})</label>
                     <input 
                       value={formData.url}
                       onChange={e => setFormData({...formData, url: e.target.value})}
@@ -364,7 +381,7 @@ export default function DocumentsPage() {
                   onClick={handleSave}
                   className="px-6 py-2.5 rounded-xl font-bold bg-amber-500 hover:bg-amber-600 focus:ring-4 focus:ring-amber-500/20 text-white shadow-sm transition-all"
                 >
-                  {editingId ? (t('updateDocument' as any) || 'Update Document') : (t('saveDocument' as any) || 'Save Document')}
+                  {editingId ? (t('updateDocument')) : (t('saveDocument'))}
                 </button>
               </div>
             </motion.div>
@@ -382,7 +399,7 @@ export default function DocumentsPage() {
               <div className="w-16 h-16 bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <FileText size={24} className="text-amber-500" />
               </div>
-              <p className="text-zinc-500 text-sm">{t('noDocuments' as any) || 'No documents found. Click the + button to add one.'}</p>
+              <p className="text-zinc-500 text-sm">{t('noDocuments')}</p>
             </div>
         ) : viewMode === 'grid' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -394,7 +411,7 @@ export default function DocumentsPage() {
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="w-8 h-8 flex items-center justify-center rounded-lg bg-zinc-100 dark:bg-black/20 text-zinc-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors"
-                      title={t('view' as any) || 'View'}
+                      title={t('view')}
                     >
                         <Eye size={16} />
                     </a>
@@ -422,12 +439,7 @@ export default function DocumentsPage() {
                 
                 <div className="flex items-center gap-2 mb-4 flex-wrap">
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 uppercase tracking-wider border border-zinc-200 dark:border-white/10">
-                        {(() => {
-                          const cat = categories.find(c => c.name === doc.category);
-                          if (language === 'lo' && cat?.nameLo) return cat.nameLo;
-                          if (cat?.name) return cat.name;
-                          return t((doc.category || 'General').toLowerCase() as any) || doc.category || 'General';
-                        })()}
+                        {getCategoryLabel(doc.category)}
                     </span>
                     {doc.clientName && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 uppercase tracking-wider border border-amber-500/20 flex items-center gap-1">
@@ -436,7 +448,7 @@ export default function DocumentsPage() {
                         </span>
                     )}
                     <span className="text-[10px] text-zinc-400">
-                        {doc.createdAt?.toDate ? doc.createdAt.toDate().toLocaleDateString() : new Date().toLocaleDateString()}
+                        {formatDate(doc.createdAt) || '—'}
                     </span>
                 </div>
                 
@@ -446,7 +458,7 @@ export default function DocumentsPage() {
                     className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-zinc-50 text-amber-600 hover:bg-amber-50 dark:bg-white/5 dark:text-amber-400 dark:hover:bg-amber-500/10 border border-zinc-200 dark:border-white/5 text-sm font-bold transition-colors"
                 >
                     <Download size={16} />
-                    {t('downloadDocument' as any) || 'Download Document'}
+                    {t('downloadDocument')}
                 </a>
               </div>
             ))}
@@ -463,12 +475,7 @@ export default function DocumentsPage() {
                   <h3 className="font-bold text-zinc-900 dark:text-white truncate text-sm">{doc.name}</h3>
                   <div className="flex items-center gap-3 mt-1 overflow-hidden">
                     <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider truncate">
-                      {(() => {
-                        const cat = categories.find(c => c.name === doc.category);
-                        if (language === 'lo' && cat?.nameLo) return cat.nameLo;
-                        if (cat?.name) return cat.name;
-                        return t((doc.category || 'General').toLowerCase() as any) || doc.category || 'General';
-                      })()}
+                      {getCategoryLabel(doc.category)}
                     </span>
                     {doc.clientName && (
                       <span className="text-[10px] font-bold text-amber-500 dark:text-amber-400 uppercase tracking-wider truncate flex items-center gap-1">
@@ -477,7 +484,7 @@ export default function DocumentsPage() {
                       </span>
                     )}
                     <span className="text-[10px] text-zinc-400 whitespace-nowrap">
-                      {doc.createdAt?.toDate ? doc.createdAt.toDate().toLocaleDateString() : new Date().toLocaleDateString()}
+                      {formatDate(doc.createdAt) || '—'}
                     </span>
                   </div>
                 </div>
@@ -488,7 +495,7 @@ export default function DocumentsPage() {
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="w-9 h-9 flex items-center justify-center rounded-xl bg-zinc-50 dark:bg-white/5 text-zinc-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors"
-                      title={t('view' as any) || 'View'}
+                      title={t('view')}
                     >
                         <Eye size={16} />
                     </a>
@@ -510,7 +517,7 @@ export default function DocumentsPage() {
                       href={getDownloadUrl(doc.url)} 
                       download
                       className="w-9 h-9 flex items-center justify-center rounded-xl bg-zinc-900 dark:bg-white/10 text-white dark:text-zinc-400 hover:scale-105 active:scale-95 transition-all ml-1"
-                      title={t('downloadDocument' as any)}
+                      title={t('downloadDocument')}
                     >
                         <Download size={16} />
                     </a>

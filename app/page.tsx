@@ -17,6 +17,18 @@ import Dropdown from '@/components/Dropdown';
 
 const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#0ea5e9', '#d946ef', '#f43f5e', '#8b5cf6', '#64748b'];
 
+function summarizeCategories(records: { category?: string; amount: number }[]) {
+  const totals = new Map<string, number>();
+
+  for (const { category, amount } of records) {
+    const name = category || 'Other';
+    totals.set(name, (totals.get(name) ?? 0) + (amount || 0));
+  }
+
+  return Array.from(totals, ([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value);
+}
+
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -54,9 +66,10 @@ export default function Dashboard() {
     bankExpense: 0
   });
   const [monthlyData, setMonthlyData] = useState<any[]>([]);
-  const [categoryData, setCategoryData] = useState<any[]>([]);
-  const [incomeCategoryData, setIncomeCategoryData] = useState<any[]>([]);
+  const [categoryData, setCategoryData] = useState<ReturnType<typeof summarizeCategories>>([]);
+  const [incomeCategoryData, setIncomeCategoryData] = useState<ReturnType<typeof summarizeCategories>>([]);
   const [categoryType, setCategoryType] = useState<'income' | 'expenses'>('expenses');
+  const selectedCategories = categoryType === 'expenses' ? categoryData : incomeCategoryData;
 
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
@@ -69,7 +82,7 @@ export default function Dashboard() {
     if (user) {
       fetchDaData();
     }
-  }, [user, activeGroupId, activeGroup, currency, rates]);
+  }, [user, activeGroupId, activeGroup, currency, rates, language]);
 
   const fetchDaData = async () => {
     try {
@@ -178,14 +191,14 @@ export default function Dashboard() {
       for (let i = 5; i >= 0; i--) {
         const d = new Date();
         d.setMonth(d.getMonth() - i);
-        const monthYear = d.toLocaleString('default', { month: 'short', year: '2-digit' });
+        const monthYear = d.toLocaleString(language === 'lo' ? 'lo-LA' : 'en-GB', { month: 'short', year: '2-digit' });
         monthMap[monthYear] = { name: monthYear, income: 0, expenses: 0 };
       }
 
       rawIncomes.forEach(inc => {
         if (inc.date) {
           const d = new Date(inc.date);
-          const monthYear = d.toLocaleString('default', { month: 'short', year: '2-digit' });
+          const monthYear = d.toLocaleString(language === 'lo' ? 'lo-LA' : 'en-GB', { month: 'short', year: '2-digit' });
           if (monthMap[monthYear]) {
             monthMap[monthYear].income += inc.amount || 0;
           }
@@ -195,7 +208,7 @@ export default function Dashboard() {
       rawExpenses.forEach(exp => {
         if (exp.date) {
           const d = new Date(exp.date);
-          const monthYear = d.toLocaleString('default', { month: 'short', year: '2-digit' });
+          const monthYear = d.toLocaleString(language === 'lo' ? 'lo-LA' : 'en-GB', { month: 'short', year: '2-digit' });
           if (monthMap[monthYear]) {
             monthMap[monthYear].expenses += exp.amount || 0;
           }
@@ -204,33 +217,8 @@ export default function Dashboard() {
 
       setMonthlyData(Object.values(monthMap));
 
-      // Calculate Expense Category Data
-      const expCatMap: Record<string, number> = {};
-      rawExpenses.forEach(exp => {
-        const cat = exp.category || 'Other';
-        expCatMap[cat] = (expCatMap[cat] || 0) + (exp.amount || 0);
-      });
-      
-      const expCatArray = Object.keys(expCatMap).map(key => ({
-        name: key,
-        value: expCatMap[key]
-      })).sort((a, b) => b.value - a.value);
-      
-      setCategoryData(expCatArray);
-
-      // Calculate Income Category Data
-      const incCatMap: Record<string, number> = {};
-      rawIncomes.forEach(inc => {
-        const cat = inc.category || 'Other';
-        incCatMap[cat] = (incCatMap[cat] || 0) + (inc.amount || 0);
-      });
-      
-      const incCatArray = Object.keys(incCatMap).map(key => ({
-        name: key,
-        value: incCatMap[key]
-      })).sort((a, b) => b.value - a.value);
-      
-      setIncomeCategoryData(incCatArray);
+      setCategoryData(summarizeCategories(rawExpenses));
+      setIncomeCategoryData(summarizeCategories(rawIncomes));
 
     } catch (e) {
       console.error("Dashboard data fetch error", e);
@@ -260,14 +248,13 @@ export default function Dashboard() {
               <div className="flex gap-2.5 items-start text-amber-800 dark:text-amber-300">
                 <AlertCircle className="shrink-0 mt-0.5" size={16} />
                 <div className="text-xs space-y-2">
-                  <p className="font-bold uppercase tracking-wider">Sign-In Notice</p>
+                  <p className="font-bold uppercase tracking-wider">{t('signInNotice')}</p>
                   {error === 'network-failed' ? (
                     <p className="text-zinc-600 dark:text-zinc-300 leading-normal">
-                      Google Sign-In was blocked. In sandboxed preview frames, browser security prevents external popup cookies.
-                    </p>
+                      {t('googleSignInBlocked')}</p>
                   ) : (
                     <p className="text-zinc-600 dark:text-zinc-300 leading-normal">
-                      Authentication blocked: {error}
+                      {t(error)}
                     </p>
                   )}
                   <div className="pt-1.5 flex flex-col sm:flex-row gap-2">
@@ -279,7 +266,7 @@ export default function Dashboard() {
                       }}
                       className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-400 hover:underline"
                     >
-                      Open in New Tab <ExternalLink size={12} />
+                      {t('openInNewTab')}<ExternalLink size={12} />
                     </a>
                   </div>
                 </div>
@@ -302,13 +289,11 @@ export default function Dashboard() {
               className="w-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800/50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-bold uppercase text-xs tracking-wider py-4 px-6 rounded-2xl transition-all flex items-center justify-center gap-2 border border-zinc-200 dark:border-white/5"
             >
               <User size={14} className="text-zinc-400" />
-              Demo / Guest Access
-            </button>
+              {t('guestAccess')}</button>
           </div>
           
           <p className="text-zinc-400 dark:text-zinc-500 text-[10px] mt-6 leading-relaxed">
-            Choose Google Auth to save data across devices, or Demo mode for quick sandbox evaluation inside this preview frame.
-          </p>
+            {t('signInHelp')}</p>
         </div>
       </main>
     );
@@ -324,7 +309,7 @@ export default function Dashboard() {
         <div className="flex justify-between items-center relative z-10">
           <div className="flex items-center gap-3">
              {user.photoURL ? (
-               <img src={user.photoURL} alt="Profile" className="w-10 h-10 rounded-full border-2 border-white dark:border-zinc-800 shadow-sm" referrerPolicy="no-referrer" />
+               <img src={user.photoURL} alt={t('profile')} className="w-10 h-10 rounded-full border-2 border-white dark:border-zinc-800 shadow-sm" referrerPolicy="no-referrer" />
              ) : (
                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 border-2 border-white dark:border-zinc-800 shadow-sm flex items-center justify-center text-white font-bold">
                  {user.displayName?.charAt(0) || user.email?.charAt(0)}
@@ -437,7 +422,7 @@ export default function Dashboard() {
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-sm font-black text-zinc-900 dark:text-white uppercase tracking-tighter flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
-              {t('paymentMethod') || 'Payment Method'}
+              {t('paymentMethod')}
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -448,10 +433,10 @@ export default function Dashboard() {
               </div>
               <div className="text-zinc-500 dark:text-zinc-400 text-[10px] font-black uppercase tracking-widest relative z-10 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                {t('cash') || 'Cash'}
+                {t('cash')}
               </div>
               <div className="flex flex-col mt-3 relative z-10">
-                <div className="text-xs text-zinc-400 font-bold uppercase tracking-wider mb-0.5">{t('netProfit') || 'Net Balance'}</div>
+                <div className="text-xs text-zinc-400 font-bold uppercase tracking-wider mb-0.5">{t('netProfit')}</div>
                 <div className={`text-xl font-black tracking-tighter ${(paymentStats.cashIncome - paymentStats.cashExpense) >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                   {formatAmount(paymentStats.cashIncome - paymentStats.cashExpense)}
                 </div>
@@ -460,7 +445,7 @@ export default function Dashboard() {
                   <div>
                     <div className="text-[9px] text-zinc-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1">
                       <TrendingUp size={10} className="text-emerald-500" />
-                      {t('income') || 'Income'}
+                      {t('income')}
                     </div>
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {formatAmount(paymentStats.cashIncome)}
@@ -469,7 +454,7 @@ export default function Dashboard() {
                   <div>
                     <div className="text-[9px] text-zinc-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1">
                       <TrendingDown size={10} className="text-rose-500" />
-                      {t('expense') || 'Expense'}
+                      {t('expense')}
                     </div>
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {formatAmount(paymentStats.cashExpense)}
@@ -486,10 +471,10 @@ export default function Dashboard() {
               </div>
               <div className="text-zinc-500 dark:text-zinc-400 text-[10px] font-black uppercase tracking-widest relative z-10 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-indigo-500"></div>
-                {t('bankTransfer') || 'Bank Transfer'}
+                {t('bankTransfer')}
               </div>
               <div className="flex flex-col mt-3 relative z-10">
-                <div className="text-xs text-zinc-400 font-bold uppercase tracking-wider mb-0.5">{t('netProfit') || 'Net Balance'}</div>
+                <div className="text-xs text-zinc-400 font-bold uppercase tracking-wider mb-0.5">{t('netProfit')}</div>
                 <div className={`text-xl font-black tracking-tighter ${(paymentStats.bankIncome - paymentStats.bankExpense) >= 0 ? 'text-indigo-500' : 'text-rose-500'}`}>
                   {formatAmount(paymentStats.bankIncome - paymentStats.bankExpense)}
                 </div>
@@ -498,7 +483,7 @@ export default function Dashboard() {
                   <div>
                     <div className="text-[9px] text-zinc-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1">
                       <TrendingUp size={10} className="text-indigo-500" />
-                      {t('income') || 'Income'}
+                      {t('income')}
                     </div>
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {formatAmount(paymentStats.bankIncome)}
@@ -507,7 +492,7 @@ export default function Dashboard() {
                   <div>
                     <div className="text-[9px] text-zinc-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1">
                       <TrendingDown size={10} className="text-rose-500" />
-                      {t('expense') || 'Expense'}
+                      {t('expense')}
                     </div>
                     <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {formatAmount(paymentStats.bankExpense)}
@@ -544,10 +529,10 @@ export default function Dashboard() {
               <QuickAction icon={<Users className="text-purple-500" size={24} />} label={t('clients')} bg="bg-purple-500/10 border border-purple-500/10 shadow-sm" />
             </Link>
             <Link href="/pipeline">
-              <QuickAction icon={<Kanban className="text-blue-500" size={24} />} label={t('pipeline' as any) || "Pipeline"} bg="bg-blue-500/10 border border-blue-500/10 shadow-sm" />
+              <QuickAction icon={<Kanban className="text-blue-500" size={24} />} label={t('pipeline')} bg="bg-blue-500/10 border border-blue-500/10 shadow-sm" />
             </Link>
             <Link href="/documents">
-              <QuickAction icon={<FileText className="text-amber-500" size={24} />} label={t('documents' as any) || "Documents"} bg="bg-amber-500/10 border border-amber-500/10 shadow-sm" />
+              <QuickAction icon={<FileText className="text-amber-500" size={24} />} label={t('documents')} bg="bg-amber-500/10 border border-amber-500/10 shadow-sm" />
             </Link>
 
             <Link href="/categories">
@@ -566,7 +551,7 @@ export default function Dashboard() {
         </motion.section>
 
         {/* Charts */}
-        {(monthlyData.length > 0 || categoryData.length > 0) && (
+        {(monthlyData.length > 0 || categoryData.length > 0 || incomeCategoryData.length > 0) && (
           <motion.section variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="flex flex-col h-full">
               <div className="h-10 flex flex-col justify-end mb-4">
@@ -640,25 +625,25 @@ export default function Dashboard() {
                 </div>
 
                 <div className="bg-white dark:bg-[#141417] p-6 rounded-[32px] border border-zinc-200 dark:border-white/5 shadow-sm flex-1 min-h-[320px] flex flex-col sm:flex-row items-center justify-center">
-                  {(categoryType === 'expenses' ? categoryData : incomeCategoryData).length === 0 ? (
+                  {selectedCategories.length === 0 ? (
                     <div className="text-zinc-500 text-sm font-bold opacity-50 uppercase tracking-widest">{categoryType === 'expenses' ? t('noExpenses') : t('noIncome')}</div>
                   ) : (
                     <>
-                      <div className="w-full sm:w-[55%] h-[200px] sm:h-full relative flex items-center justify-center">
+                      <div className="w-full sm:w-[55%] h-[200px] relative flex items-center justify-center">
                         <ResponsiveContainer width="100%" height="100%">
                           <PieChart>
                             <Pie
-                              data={categoryType === 'expenses' ? categoryData : incomeCategoryData}
+                              data={selectedCategories}
                               cx="50%"
                               cy="50%"
                               innerRadius={65}
                               outerRadius={85}
-                              paddingAngle={8}
+                              paddingAngle={Math.min(8, 90 / selectedCategories.length)}
                               dataKey="value"
                               stroke="none"
                             >
-                              {(categoryType === 'expenses' ? categoryData : incomeCategoryData).map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                              {selectedCategories.map((entry, index) => (
+                                <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                               ))}
                             </Pie>
                             <Tooltip 
@@ -671,16 +656,16 @@ export default function Dashboard() {
                         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none flex flex-col items-center justify-center w-24">
                           <div className="text-[9px] md:text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none mb-1">{t('total')}</div>
                           <div className="text-sm md:text-lg font-black text-zinc-900 dark:text-white tracking-tighter truncate w-full px-1">
-                            {formatAmount((categoryType === 'expenses' ? categoryData : incomeCategoryData).reduce((a, b) => a + b.value, 0)).replace('.00', '')}
+                            {formatAmount(selectedCategories.reduce((a, b) => a + b.value, 0)).replace('.00', '')}
                           </div>
                         </div>
                       </div>
-                      <div className="w-full sm:w-[45%] pl-0 sm:pl-6 mt-4 sm:mt-0 flex flex-col justify-center gap-3 max-h-[160px] sm:max-h-full overflow-y-auto custom-scrollbar">
-                        {(categoryType === 'expenses' ? categoryData : incomeCategoryData).map((entry, index) => (
+                      <div className="w-full sm:w-[45%] pl-0 sm:pl-6 mt-4 sm:mt-0 flex min-w-0 flex-col gap-3">
+                        {selectedCategories.map((entry, index) => (
                           <div key={entry.name} className="flex items-center gap-3">
                             <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS[index % COLORS.length] }}></div>
-                            <div className="min-w-0 flex-1 flex justify-between items-center">
-                              <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-tight truncate pr-2">{entry.name}</span>
+                            <div className="min-w-0 flex-1 flex flex-wrap justify-between items-baseline gap-x-2">
+                              <span className="min-w-0 break-words text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-tight">{entry.name === 'Other' ? t('other') : entry.name}</span>
                               <span className="text-[11px] font-black text-zinc-900 dark:text-white tracking-widest">{formatAmount(entry.value).replace('.00', '')}</span>
                             </div>
                           </div>

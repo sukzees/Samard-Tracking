@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate, formatDateTime } from '@/lib/dates';
 import { ArrowLeft, FileText, Edit2, Check, ArrowUpDown, ReceiptText, Wallet, Calendar, User, Eye, Trash2, Printer } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -48,7 +49,7 @@ function InvoiceDetailsContent() {
   if (!invoice) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-[#09090B] p-6">
-        <p className="text-zinc-500 mb-4">Invoice not found</p>
+        <p className="text-zinc-500 mb-4">{t('invoiceNotFound')}</p>
         <button onClick={() => router.back()} className="text-indigo-500 font-bold">
           {t('back')}
         </button>
@@ -86,8 +87,7 @@ function InvoiceDetailsContent() {
             <div className="flex justify-between items-start mb-8">
               <div className="space-y-1">
                 <h2 className="text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
-                  INVOICE
-                </h2>
+                  {t('invoice')}</h2>
                 <p className="text-[11px] font-bold text-indigo-500 tracking-widest">{invoice.invoiceNumber}</p>
               </div>
               <div className="text-right">
@@ -96,7 +96,7 @@ function InvoiceDetailsContent() {
                   invoice.status === 'Sent' ? 'bg-indigo-500/10 text-indigo-500' : 
                   'bg-orange-500/10 text-orange-500'
                 }`}>
-                  {invoice.status === 'Paid' ? t('paid') : invoice.status === 'Sent' ? t('sent') : t('pending')}
+                  {invoice.status === 'Paid' ? t('paid') : invoice.status === 'Sent' ? t('sent') : invoice.status === 'Overdue' ? t('overdue') : t('pending')}
                 </span>
               </div>
             </div>
@@ -111,11 +111,11 @@ function InvoiceDetailsContent() {
               </div>
               <div className="text-right">
                 <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">{t('date')}</p>
-                <p className="text-sm font-bold text-zinc-900 dark:text-white">{invoice.date}</p>
+                <p className="text-sm font-bold text-zinc-900 dark:text-white">{formatDate(invoice.date)}</p>
                 {invoice.dueDate && (
                   <div className="mt-2">
                     <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('dueDate')}</p>
-                    <p className="text-[11px] text-rose-500 font-bold">{invoice.dueDate}</p>
+                    <p className="text-[11px] text-rose-500 font-bold">{formatDate(invoice.dueDate)}</p>
                   </div>
                 )}
               </div>
@@ -159,21 +159,20 @@ function InvoiceDetailsContent() {
               <div>
                 <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('description')}</p>
                 <p className="text-sm font-semibold text-zinc-900 dark:text-white leading-relaxed">
-                  {invoice.items?.map((i: any) => i.name).join(', ') || 'No items'}
+                  {invoice.items?.map((i: any) => i.name).join(', ') || t('noItems')}
                 </p>
               </div>
 
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('date')}</p>
-                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">{invoice.date}</p>
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">{formatDate(invoice.date)}</p>
                 </div>
                 {invoice.updatedAt && (
                   <div className="text-right pl-4">
                     <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('modifiedDate')}</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-white">
-                      {invoice.updatedAt?.toDate ? invoice.updatedAt.toDate().toLocaleString() : 
-                       invoice.updatedAt ? new Date(invoice.updatedAt).toLocaleString() : 'N/A'}
+                      {formatDateTime(invoice.updatedAt) || t('notAvailable')}
                     </p>
                   </div>
                 )}
@@ -182,7 +181,7 @@ function InvoiceDetailsContent() {
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('createdBy')}</p>
-                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">{invoice.createdBy || 'User'}</p>
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">{invoice.createdBy || t('unknownUser')}</p>
                 </div>
                 {invoice.editedBy && (
                   <div className="text-right pl-4">
@@ -199,7 +198,7 @@ function InvoiceDetailsContent() {
                 </div>
                 <div className="text-right pl-4">
                   <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('status')}</p>
-                  <p className="text-sm font-bold text-indigo-500">{invoice.status || 'Sent'}</p>
+                  <p className="text-sm font-bold text-indigo-500">{invoice.status || t('sent')}</p>
                 </div>
               </div>
             </div>
@@ -211,7 +210,7 @@ function InvoiceDetailsContent() {
             onClick={() => window.print()}
             className="flex items-center justify-center gap-2 bg-white dark:bg-[#141417] border border-zinc-200 dark:border-white/5 text-zinc-700 dark:text-zinc-300 font-bold py-4 rounded-xl transition-all hover:bg-zinc-100 dark:hover:bg-white/10"
           >
-            <Printer size={18} /> {t('downloadPdf' as any) || 'Print'}
+            <Printer size={18} /> {t('print')}
           </button>
           <button 
             className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-xl transition-all"

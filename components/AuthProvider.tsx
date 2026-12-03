@@ -8,7 +8,7 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   googleToken: string | null;
-  error: string | null;
+  error: 'network-failed' | 'authFailed' | 'guestSignInFailed' | null;
   signIn: () => Promise<void>;
   signInAnonymously: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [googleToken, setGoogleToken] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AuthContextType['error']>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (err?.code === 'auth/network-request-failed' || err?.message?.includes('network-request-failed') || err?.message?.includes('popup')) {
         setError("network-failed");
       } else {
-        setError(err?.message || "An error occurred during authentication.");
+        setError('authFailed');
       }
     }
   };
@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await firebaseSignInAnonymously(auth);
     } catch (err: any) {
       console.error("Error signing in anonymously", err);
-      setError(err?.message || "An error occurred during demo sign in.");
+      setError('guestSignInFailed');
     }
   };
 

@@ -13,7 +13,7 @@ export default function MorePage() {
         <Link href="/" className="text-zinc-700 dark:text-zinc-300 p-2 -ml-2 rounded-full hover:bg-zinc-200 dark:hover:bg-white/5 transition-colors">
           <ArrowLeft size={24} />
         </Link>
-        <h1 className="text-[18px] font-bold text-zinc-900 dark:text-white tracking-tight">{t('seeAll' as any) || "All Menus"}</h1>
+        <h1 className="text-[18px] font-bold text-zinc-900 dark:text-white tracking-tight">{t('allMenus')}</h1>
       </header>
 
       <div className="px-5 py-6 space-y-8">
@@ -34,23 +34,23 @@ export default function MorePage() {
             <MenuRow href="/invoices" icon={<FileText size={20} className="text-emerald-500" />} label={t('invoicesList')} bg="bg-emerald-500/10 border-emerald-500/20" />
             <MenuRow href="/expenses" icon={<ReceiptText size={20} className="text-rose-500" />} label={t('expense')} bg="bg-rose-500/10 border-rose-500/20" />
             <MenuRow href="/income" icon={<Wallet size={20} className="text-indigo-500" />} label={t('income')} bg="bg-indigo-500/10 border-indigo-500/20" />
-            <MenuRow href="/categories" icon={<Bookmark size={20} className="text-orange-500" />} label={t('categories' as any) || "Categories"} bg="bg-orange-500/10 border-orange-500/20" isLast />
+            <MenuRow href="/categories" icon={<Bookmark size={20} className="text-orange-500" />} label={t('categories')} bg="bg-orange-500/10 border-orange-500/20" isLast />
           </div>
         </div>
 
         {/* CRM System Group */}
         <div className="space-y-3">
-          <h2 className="text-[13px] font-bold text-zinc-500 uppercase tracking-widest px-1">{t('crmSystem' as any) || "CRM System"}</h2>
+          <h2 className="text-[13px] font-bold text-zinc-500 uppercase tracking-widest px-1">{t('crmSystem')}</h2>
           <div className="bg-white dark:bg-[#141417] rounded-[24px] border border-zinc-200 dark:border-white/5 overflow-hidden">
             <MenuRow href="/clients" icon={<Users size={20} className="text-purple-500" />} label={t('clients')} bg="bg-purple-500/10 border-purple-500/20" />
-            <MenuRow href="/pipeline" icon={<Kanban size={20} className="text-blue-500" />} label={t('pipeline' as any) || "Pipeline"} bg="bg-blue-500/10 border-blue-500/20" />
-            <MenuRow href="/documents" icon={<FileText size={20} className="text-amber-500" />} label={t('documents' as any) || "Documents"} bg="bg-amber-500/10 border-amber-500/20" isLast />
+            <MenuRow href="/pipeline" icon={<Kanban size={20} className="text-blue-500" />} label={t('pipeline')} bg="bg-blue-500/10 border-blue-500/20" />
+            <MenuRow href="/documents" icon={<FileText size={20} className="text-amber-500" />} label={t('documents')} bg="bg-amber-500/10 border-amber-500/20" isLast />
           </div>
         </div>
 
         {/* Tools Group */}
         <div className="space-y-3">
-          <h2 className="text-[13px] font-bold text-zinc-500 uppercase tracking-widest px-1">Analytics & Tools</h2>
+          <h2 className="text-[13px] font-bold text-zinc-500 uppercase tracking-widest px-1">{t('analyticsTools')}</h2>
           <div className="bg-white dark:bg-[#141417] rounded-[24px] border border-zinc-200 dark:border-white/5 overflow-hidden">
             <MenuRow href="/reports" icon={<BarChart2 size={20} className="text-cyan-500" />} label={t('reports')} bg="bg-cyan-500/10 border-cyan-500/20" />
             <MenuRow href="/history" icon={<Clock size={20} className="text-amber-500" />} label={t('history')} bg="bg-amber-500/10 border-amber-500/20" />

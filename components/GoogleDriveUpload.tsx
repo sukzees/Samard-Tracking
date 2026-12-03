@@ -1,14 +1,16 @@
 'use client';
 
+import { useLanguage } from '@/components/LanguageProvider';
 import { useState, useRef } from 'react';
 import { UploadCloud, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 
 export default function GoogleDriveUpload({ onUploadSuccess }: { onUploadSuccess: (url: string) => void }) {
+  const { t } = useLanguage();
   const { googleToken, connectDrive } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'driveAccessRequired' | 'uploadFailed' | null>(null);
   const [successLink, setSuccessLink] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -27,7 +29,7 @@ export default function GoogleDriveUpload({ onUploadSuccess }: { onUploadSuccess
     if (!token) {
       token = await connectDrive();
       if (!token) {
-        setError('Google Drive access is required to upload files.');
+        setError('driveAccessRequired');
         return;
       }
     }
@@ -89,7 +91,7 @@ export default function GoogleDriveUpload({ onUploadSuccess }: { onUploadSuccess
       onUploadSuccess(data.webViewLink);
     } catch (e: any) {
       console.error(e);
-      setError(e.message || 'An error occurred while uploading.');
+      setError('uploadFailed');
     } finally {
       setUploading(false);
     }
@@ -97,7 +99,7 @@ export default function GoogleDriveUpload({ onUploadSuccess }: { onUploadSuccess
 
   return (
     <div className="mt-4">
-      <label className="text-[11px] text-zinc-500 font-bold uppercase tracking-wider mb-2 block">Attachment (Optional)</label>
+      <label className="text-[11px] text-zinc-500 font-bold uppercase tracking-wider mb-2 block">{t('attachmentOptional')}</label>
       
       {successLink ? (
         <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4 flex items-center justify-between">
@@ -105,10 +107,10 @@ export default function GoogleDriveUpload({ onUploadSuccess }: { onUploadSuccess
             <CheckCircle2 size={24} className="text-emerald-500" />
             <div>
               <div className="text-sm text-emerald-500 font-bold text-ellipsis overflow-hidden max-w-[200px] whitespace-nowrap">{file?.name}</div>
-              <div className="text-xs text-emerald-500/70">Saved to Google Drive</div>
+              <div className="text-xs text-emerald-500/70">{t('savedToDrive')}</div>
             </div>
           </div>
-          <button onClick={() => { setFile(null); setSuccessLink(null); }} className="text-xs font-bold text-emerald-500 hover:text-emerald-400">Change</button>
+          <button onClick={() => { setFile(null); setSuccessLink(null); }} className="text-xs font-bold text-emerald-500 hover:text-emerald-400">{t('changeFile')}</button>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -125,7 +127,7 @@ export default function GoogleDriveUpload({ onUploadSuccess }: { onUploadSuccess
               className="flex-1 border border-dashed border-zinc-300 dark:border-white/20 hover:border-white/40 bg-zinc-100 dark:bg-white/5 rounded-xl py-3 px-4 flex items-center justify-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 transition-colors"
             >
               <UploadCloud size={18} />
-              {file ? file.name : 'Select file'}
+              {file ? file.name : t('selectFile')}
             </button>
             {file && (
               <button 
@@ -135,17 +137,17 @@ export default function GoogleDriveUpload({ onUploadSuccess }: { onUploadSuccess
               >
                 {uploading ? (
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                ) : 'Upload'}
+                ) : t('upload')}
               </button>
             )}
           </div>
           {error && (
             <div className="flex items-center gap-2 text-rose-500 text-xs mt-1 bg-rose-500/10 p-2 rounded-lg">
-              <AlertCircle size={14} /> {error}
+              <AlertCircle size={14} /> {t(error)}
             </div>
           )}
           {!googleToken && file && !uploading && !error && (
-             <div className="text-xs text-indigo-400">You will be prompted to grant Google Drive access.</div>
+             <div className="text-xs text-indigo-400">{t('driveAccessPrompt')}</div>
           )}
         </div>
       )}

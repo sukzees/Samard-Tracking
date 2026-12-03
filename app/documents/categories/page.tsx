@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate } from '@/lib/dates';
 import { ArrowLeft, Plus, Trash2, Edit2, Check, Sparkles, Bookmark, FileText, X, Tags } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -101,7 +102,7 @@ export default function DocumentCategoriesManager() {
 
       await setDoc(doc(db, 'categories', catId), payload, { merge: true });
       
-      toast.success(id ? t('categoryUpdated' as any) : t('categoryAdded' as any));
+      toast.success(id ? t('categoryUpdated') : t('categoryAdded'));
       setIsEditing(null);
       setIsAdding(false);
       fetchCategories();
@@ -117,7 +118,7 @@ export default function DocumentCategoriesManager() {
     try {
       setConfirmingDelete(null);
       await deleteDoc(doc(db, 'categories', id));
-      toast.success(t('categoryDeleted' as any));
+      toast.success(t('categoryDeleted'));
       fetchCategories();
     } catch (e) {
       toast.error(t('deleteFailed'));
@@ -137,10 +138,10 @@ export default function DocumentCategoriesManager() {
                 <ArrowLeft size={18} />
              </Link>
              <div>
-               <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight leading-none">{t('documentCategories' as any) || 'Document Categories'}</h1>
+               <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight leading-none">{t('documentCategories')}</h1>
                <div className="text-[10px] font-bold text-amber-500 uppercase tracking-widest mt-1 flex items-center gap-1.5">
                  <Sparkles size={10} />
-                 {t('fileOrganization' as any) || 'File Organization'}
+                 {t('fileOrganization')}
                </div>
              </div>
           </div>
@@ -173,9 +174,9 @@ export default function DocumentCategoriesManager() {
                   </div>
                   <div>
                     <h2 className="text-xl font-black text-zinc-900 dark:text-white uppercase tracking-tight leading-none">
-                      {isAdding ? t('addCategory' as any) || "Add Category" : t('edit')}
+                      {isAdding ? t('addCategory') : t('edit')}
                     </h2>
-                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1">{t('documentCategory' as any) || 'Document Category'}</p>
+                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1">{t('documentCategory')}</p>
                   </div>
                 </div>
                 
@@ -185,7 +186,7 @@ export default function DocumentCategoriesManager() {
                     <input 
                       value={editName} 
                       onChange={e => setEditName(e.target.value)} 
-                      placeholder="e.g. Invoices" 
+                      placeholder={t('documentCategoryExample')}
                       className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-[20px] px-5 py-4 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-amber-500/5 focus:border-amber-500 transition-all" 
                     />
                   </div>
@@ -223,7 +224,7 @@ export default function DocumentCategoriesManager() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <div className="w-10 h-10 border-4 border-amber-500/20 border-t-amber-500 rounded-full animate-spin"></div>
-            <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest animate-pulse">Syncing categories...</p>
+            <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest animate-pulse">{t('loadingCategories')}</p>
           </div>
         ) : categories.length === 0 && !isAdding ? (
           <motion.div 
@@ -236,10 +237,9 @@ export default function DocumentCategoriesManager() {
              </div>
              <div>
                <h3 className="text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight">{t('noCategories')}</h3>
-               <p className="text-xs text-zinc-500 font-medium mt-1">Organize your documents efficiently.</p>
              </div>
              <button onClick={() => { setIsAdding(true); setEditName(''); }} className="bg-amber-500 hover:bg-amber-400 text-white px-8 py-3.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-amber-500/20 transition-all">
-               + {t('addCategory' as any) || 'Create Category'}
+               + {t('addCategory')}
              </button>
           </motion.div>
         ) : (
@@ -291,9 +291,9 @@ export default function DocumentCategoriesManager() {
                         exit={{ opacity: 0, height: 0 }}
                         className="bg-rose-500/10 p-5 rounded-3xl border border-rose-500/20 text-center space-y-4"
                       >
-                         <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest">{t('deleteConfirm' as any) || 'Delete this category?'}</p>
+                         <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest">{t('deleteConfirm')}</p>
                          <div className="flex gap-2">
-                           <button onClick={() => handleDelete(cat.id)} className="flex-1 py-2.5 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-500/20">{t('confirm' as any) || 'YES'}</button>
+                           <button onClick={() => handleDelete(cat.id)} className="flex-1 py-2.5 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-500/20">{t('confirm')}</button>
                            <button onClick={() => setConfirmingDelete(null)} className="flex-1 py-2.5 bg-white dark:bg-white/10 text-zinc-700 dark:text-white rounded-xl text-[10px] font-black uppercase tracking-widest">{t('cancel')}</button>
                          </div>
                       </motion.div>
@@ -303,9 +303,9 @@ export default function DocumentCategoriesManager() {
                   <div className="flex justify-between items-center text-[9px] font-black text-zinc-400 uppercase tracking-widest opacity-60">
                     <div className="flex items-center gap-1.5">
                       <div className="w-1 h-1 rounded-full bg-zinc-300"></div>
-                      Document Type
+                      {t('type')}
                     </div>
-                    {cat.createdAt?.toDate ? cat.createdAt.toDate().toLocaleDateString() : 'System'}
+                    {formatDate(cat.createdAt) || t('system')}
                   </div>
                 </div>
 

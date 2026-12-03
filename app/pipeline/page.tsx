@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate } from '@/lib/dates';
 import { ArrowLeft, Kanban, Plus, DollarSign, User, Calendar, Trash2, Edit2, MoreVertical, X } from 'lucide-react';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
@@ -12,7 +13,7 @@ import { useLanguage } from '@/components/LanguageProvider';
 import { motion, AnimatePresence } from 'motion/react';
 import Dropdown from '@/components/Dropdown';
 
-const STAGES = ['Lead', 'Contacted', 'Proposal', 'Won', 'Lost'];
+const STAGES = ['Lead', 'Contacted', 'Proposal', 'Won', 'Lost'] as const;
 
 const STAGE_COLORS: Record<string, string> = {
   'Lead': 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300',
@@ -58,7 +59,7 @@ export default function PipelinePage() {
       setDeals(data.sort((a: any, b: any) => b.createdAt?.toMillis() - a.createdAt?.toMillis()));
     } catch (e) {
       console.error(e);
-      toast.error('Failed to load deals');
+      toast.error(t('failedLoadDeals'));
     } finally {
       setLoading(false);
     }
@@ -81,7 +82,7 @@ export default function PipelinePage() {
 
   const handleSave = async () => {
     if (!formData.title) {
-      toast.error('Deal title is required');
+      toast.error(t('dealTitleRequired'));
       return;
     }
     
@@ -99,25 +100,25 @@ export default function PipelinePage() {
       };
       
       await setDoc(doc(db, 'deals', docId), payload, { merge: true });
-      toast.success(isEditing ? 'Deal updated' : 'Deal added');
+      toast.success(isEditing ? t('dealUpdated') : t('dealAdded'));
       setIsAdding(false);
       setIsEditing(null);
       setFormData({ title: '', amount: '', clientName: '', stage: 'Lead' });
       fetchDeals();
     } catch (e) {
       console.error(e);
-      toast.error('Failed to save deal');
+      toast.error(t('saveFailed'));
     }
   };
 
   const handleDelete = async (id: string) => {
     try {
       await deleteDoc(doc(db, 'deals', id));
-      toast.success('Deal deleted');
+      toast.success(t('dealDeleted'));
       fetchDeals();
     } catch (e) {
       console.error(e);
-      toast.error('Failed to delete deal');
+      toast.error(t('deleteFailed'));
     }
   };
 
@@ -159,7 +160,7 @@ export default function PipelinePage() {
       await updateDoc(doc(db, 'deals', draggedDealId), { stage: targetStage, updatedAt: serverTimestamp() });
     } catch (error) {
       console.error(error);
-      toast.error('Failed to move deal');
+      toast.error(t('failedMoveDeal'));
       fetchDeals(); // Revert on failure
     } finally {
       setDraggedDealId(null);
@@ -183,7 +184,7 @@ export default function PipelinePage() {
             <div className="w-10 h-10 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 border border-blue-500/20">
                 <Kanban size={20} />
             </div>
-            <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight">{t('pipeline' as any) || "Pipeline"}</h1>
+            <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight">{t('pipeline')}</h1>
           </div>
         </div>
       </header>
@@ -191,8 +192,8 @@ export default function PipelinePage() {
       <div className="max-w-[1400px] mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
             <div>
-                <h1 className="text-2xl font-black text-zinc-900 dark:text-white tracking-tight">{t('salesPipeline' as any) || "Sales Pipeline"}</h1>
-                <p className="text-sm font-bold text-zinc-500 mt-1">{t('dragAndDrop' as any) || 'Drag and drop deals across stages'}</p>
+                <h1 className="text-2xl font-black text-zinc-900 dark:text-white tracking-tight">{t('salesPipeline')}</h1>
+                <p className="text-sm font-bold text-zinc-500 mt-1">{t('dragAndDrop')}</p>
             </div>
             
             <button 
@@ -200,21 +201,21 @@ export default function PipelinePage() {
               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-2xl font-bold flex items-center gap-2 shadow-sm transition-all shadow-blue-500/20 w-full md:w-auto justify-center"
             >
               <Plus size={20} className="stroke-[3]" />
-              <span className="inline">{t('addDeal'  as any) || 'Add Deal'}</span>
+              <span className="inline">{t('addDeal')}</span>
             </button>
         </div>
 
         <div className="grid grid-cols-3 gap-4 mb-8">
             <div className="bg-white dark:bg-[#141417] p-4 rounded-3xl border border-zinc-200 dark:border-white/5 flex flex-col justify-center items-start shadow-sm">
-                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-1">{t('totalPipeline' as any) || 'Total Pipeline'}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-1">{t('totalPipeline')}</span>
                 <span className="text-2xl font-black tracking-tight text-zinc-900 dark:text-white">${deals.reduce((sum, d) => sum + (d.amount || 0), 0).toLocaleString()}</span>
             </div>
             <div className="bg-emerald-50 dark:bg-emerald-500/5 p-4 rounded-3xl border border-emerald-200 dark:border-emerald-500/10 flex flex-col justify-center items-start shadow-sm">
-                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-500 mb-1">{t('totalWon' as any) || 'Total Won'}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-500 mb-1">{t('totalWon')}</span>
                 <span className="text-2xl font-black tracking-tight text-emerald-700 dark:text-emerald-400">${stageTotals['Won']?.toLocaleString() || '0'}</span>
             </div>
             <div className="bg-rose-50 dark:bg-rose-500/5 p-4 rounded-3xl border border-rose-200 dark:border-rose-500/10 flex flex-col justify-center items-start shadow-sm">
-                <span className="text-[10px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-500 mb-1">{t('totalLost' as any) || 'Total Lost'}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-500 mb-1">{t('totalLost')}</span>
                 <span className="text-2xl font-black tracking-tight text-rose-700 dark:text-rose-400">${stageTotals['Lost']?.toLocaleString() || '0'}</span>
             </div>
         </div>
@@ -235,30 +236,30 @@ export default function PipelinePage() {
               </button>
               
               <h3 className="text-lg font-black text-zinc-900 dark:text-white mb-6 pr-10">
-                {isEditing ? t('editDeal' as any) : t('addNewDeal' as any)}
+                {isEditing ? t('editDeal') : t('addNewDeal')}
               </h3>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">{t('dealTitle' as any) || 'Deal Title'} <span className="text-rose-500">*</span></label>
+                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">{t('dealTitle')} <span className="text-rose-500">*</span></label>
                   <input 
                     value={formData.title}
                     onChange={e => setFormData({...formData, title: e.target.value})}
-                    placeholder="Website Redesign"
+                    placeholder={t('dealTitleExample')}
                     className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-2xl px-5 py-4 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all"
                   />
                 </div>
                 <div className="space-y-2 relative">
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">{t('stage' as any) || 'Stage'}</label>
+                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">{t('stage')}</label>
                   <Dropdown
                     value={formData.stage}
                     onChange={(val) => setFormData({...formData, stage: val})}
-                    options={STAGES.map(s => ({ label: t(s as any), value: s }))}
+                    options={STAGES.map(s => ({ label: t(s), value: s }))}
                     buttonClassName="w-full bg-zinc-50 dark:bg-black/20 border-zinc-200 dark:border-white/10 rounded-2xl px-5 py-4 text-sm font-bold flex justify-between"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">{t('amount' as any) || 'Amount'}</label>
+                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">{t('amount')}</label>
                   <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
                           <DollarSign size={16} className="text-zinc-400" />
@@ -274,13 +275,13 @@ export default function PipelinePage() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1 flex items-center justify-between">
-                    <span>{t('clientName' as any) || 'Client Name'}</span>
+                    <span>{t('clientName')}</span>
                     <button 
                       type="button" 
                       onClick={() => setShowClientList(true)}
                       className="flex items-center gap-1 text-blue-500 hover:text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 px-2 py-0.5 rounded-full transition-colors"
                     >
-                      <Plus size={10} strokeWidth={3} /> {t('select' as any) || 'Select'}
+                      <Plus size={10} strokeWidth={3} /> {t('select')}
                     </button>
                   </label>
                   <div className="relative">
@@ -290,7 +291,7 @@ export default function PipelinePage() {
                       <input 
                         value={formData.clientName}
                         onChange={e => setFormData({...formData, clientName: e.target.value})}
-                        placeholder="Acme Corp"
+                        placeholder={t('companyExample')}
                         className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-2xl pl-12 pr-5 py-4 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all"
                       />
                       
@@ -306,7 +307,7 @@ export default function PipelinePage() {
                             </div>
                             <div className="overflow-y-auto p-2">
                               {clients.length === 0 ? (
-                                <div className="p-6 text-center text-sm text-zinc-500">{t('noClients' as any) || 'No clients found.'}</div>
+                                <div className="p-6 text-center text-sm text-zinc-500">{t('noClients')}</div>
                               ) : (
                                 clients.map(client => (
                                   <button 
@@ -341,7 +342,7 @@ export default function PipelinePage() {
                   onClick={handleSave}
                   className="px-8 py-4 rounded-2xl font-black bg-blue-600 hover:bg-blue-700 text-white shadow-[0_8px_16px_-6px_rgba(37,99,235,0.4)] transition-all transform hover:-translate-y-1 uppercase tracking-widest text-[11px]"
                 >
-                  {t('saveDeal' as any) || 'Save Deal'}
+                  {t('saveDeal')}
                 </button>
               </div>
             </motion.div>
@@ -369,7 +370,7 @@ export default function PipelinePage() {
                             <div className="flex justify-between items-center mb-5 px-2">
                                 <div className="flex items-center gap-2">
                                     <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg ${STAGE_COLORS[stage] || 'bg-zinc-200 text-zinc-700'}`}>
-                                        {t(stage as any)}
+                                        {t(stage)}
                                     </span>
                                     <span className="text-xs font-bold text-zinc-400">{stageDeals.length}</span>
                                 </div>
@@ -408,15 +409,15 @@ export default function PipelinePage() {
                                                 </div>
                                             )}
                                             <div className="flex justify-between items-center text-[10px] uppercase font-black tracking-widest text-zinc-400">
-                                                <span>{t('added' as any) || 'Added'}</span>
-                                                <span>{deal.createdAt?.toDate ? deal.createdAt.toDate().toLocaleDateString() : 'New'}</span>
+                                                <span>{t('added')}</span>
+                                                <span>{formatDate(deal.createdAt) || t('newRecord')}</span>
                                             </div>
                                         </div>
                                     </div>
                                 ))}
                                 {stageDeals.length === 0 && (
                                     <div className="flex-1 flex items-center justify-center border-2 border-dashed border-zinc-200 dark:border-white/10 rounded-3xl m-1 opacity-50 min-h-[120px]">
-                                        <span className="text-xs font-bold text-zinc-400">{t('dropDealsHere' as any) || 'Drop deals here'}</span>
+                                        <span className="text-xs font-bold text-zinc-400">{t('dropDealsHere')}</span>
                                     </div>
                                 )}
                             </div>

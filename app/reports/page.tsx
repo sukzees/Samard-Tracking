@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, BarChart3, TrendingUp, TrendingDown, PieChart, Calendar, Loader2, Download, Sparkles, Banknote, CreditCard } from 'lucide-react';
+import { ArrowLeft, BarChart3, TrendingUp, TrendingDown, PieChart, Calendar, Loader2, Download, Banknote, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/components/LanguageProvider';
@@ -46,7 +46,7 @@ type TimeRange = 'thisMonth' | 'lastMonth' | 'thisYear' | 'allTime';
 
 export default function ReportsPage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { user } = useAuth();
   const { activeGroupId, activeGroup } = useGroup();
   const { currency, formatAmount, convertAmount, rates } = useCurrency();
@@ -144,7 +144,7 @@ export default function ReportsPage() {
       profit: totalIncome - totalExpenses,
       margin: totalIncome > 0 ? ((totalIncome - totalExpenses) / totalIncome) * 100 : 0
     };
-  }, [filteredData]);
+  }, [filteredData, t]);
 
   const paymentStats = useMemo(() => {
     let cashIncome = 0;
@@ -196,7 +196,7 @@ export default function ReportsPage() {
       } else {
         d.setMonth(d.getMonth() - i);
       }
-      const label = d.toLocaleString('default', { month: 'short' });
+      const label = d.toLocaleString(language === 'lo' ? 'lo-LA' : 'en-GB', { month: 'short' });
       const year = d.getFullYear().toString().slice(-2);
       const key = `${label} ${year}`;
       monthMap[key] = { name: label, income: 0, expenses: 0 };
@@ -205,7 +205,7 @@ export default function ReportsPage() {
     filteredData.income.forEach(item => {
       if (item.date) {
         const d = new Date(item.date);
-        const label = d.toLocaleString('default', { month: 'short' });
+        const label = d.toLocaleString(language === 'lo' ? 'lo-LA' : 'en-GB', { month: 'short' });
         const year = d.getFullYear().toString().slice(-2);
         const key = `${label} ${year}`;
         if (monthMap[key]) monthMap[key].income += item.amount || 0;
@@ -215,7 +215,7 @@ export default function ReportsPage() {
     filteredData.expenses.forEach(item => {
       if (item.date) {
         const d = new Date(item.date);
-        const label = d.toLocaleString('default', { month: 'short' });
+        const label = d.toLocaleString(language === 'lo' ? 'lo-LA' : 'en-GB', { month: 'short' });
         const year = d.getFullYear().toString().slice(-2);
         const key = `${label} ${year}`;
         if (monthMap[key]) monthMap[key].expenses += item.amount || 0;
@@ -223,7 +223,7 @@ export default function ReportsPage() {
     });
 
     return Object.values(monthMap);
-  }, [filteredData, timeRange]);
+  }, [filteredData, timeRange, language]);
 
   const categoryChartData = useMemo(() => {
     const catMap: Record<string, number> = {};
@@ -231,15 +231,15 @@ export default function ReportsPage() {
       const cat = item.category || 'Other';
       catMap[cat] = (catMap[cat] || 0) + (item.amount || 0);
     });
-    return Object.keys(catMap).map(name => ({ name, value: catMap[name] }))
+    return Object.keys(catMap).map(name => ({ name: name === 'Other' ? t('other') : name, value: catMap[name] }))
       .sort((a, b) => b.value - a.value);
-  }, [filteredData]);
+  }, [filteredData, t]);
 
   if (loading) {
     return (
       <main className="min-h-screen bg-slate-50 dark:bg-[#09090B] flex flex-col items-center justify-center gap-4">
         <div className="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
-        <p className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] animate-pulse">Calculating Reports...</p>
+        <p className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] animate-pulse">{t('loadingReports')}</p>
       </main>
     );
   }
@@ -257,10 +257,6 @@ export default function ReportsPage() {
              </div>
              <div>
                <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight leading-none">{t('reports')}</h1>
-               <div className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest mt-1 flex items-center gap-1.5">
-                 <Sparkles size={10} />
-                 Business Intelligence
-               </div>
              </div>
           </div>
           <button className="w-10 h-10 border border-zinc-200 dark:border-white/5 bg-white dark:bg-[#141417] text-zinc-700 dark:text-zinc-300 rounded-2xl flex items-center justify-center hover:bg-zinc-50 dark:hover:bg-white/10 transition-colors">
@@ -276,18 +272,18 @@ export default function ReportsPage() {
         className="p-5 space-y-8"
       >
         {/* Time Range Filter */}
-        <motion.div variants={itemVariants} className="flex gap-2 overflow-x-auto pb-4 no-scrollbar">
+        <motion.div variants={itemVariants} className="flex flex-wrap gap-2 pb-4">
           {(['allTime', 'thisMonth', 'lastMonth', 'thisYear'] as TimeRange[]).map((range) => (
             <button
               key={range}
               onClick={() => setTimeRange(range)}
-              className={`px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all border ${
+              className={`px-4 sm:px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all border ${
                 timeRange === range 
                   ? 'bg-zinc-900 border-zinc-900 dark:bg-white dark:border-white text-white dark:text-black shadow-lg' 
                   : 'bg-white dark:bg-[#0C0C0E] border-zinc-200 dark:border-white/5 text-zinc-500'
               }`}
             >
-              {t(range as any)}
+              {t(range)}
             </button>
           ))}
         </motion.div>
@@ -323,7 +319,7 @@ export default function ReportsPage() {
           <div className="flex justify-between items-center px-1">
             <h2 className="text-[11px] font-black text-zinc-400 dark:text-zinc-500 uppercase tracking-[0.2em] flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
-              {t('paymentMethod') || 'Payment Method'}
+              {t('paymentMethod')}
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -334,10 +330,10 @@ export default function ReportsPage() {
               </div>
               <div className="text-zinc-500 dark:text-zinc-400 text-[10px] font-black uppercase tracking-widest relative z-10 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                {t('cash') || 'Cash'}
+                {t('cash')}
               </div>
               <div className="flex flex-col mt-3 relative z-10">
-                <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-0.5">Net Balance</div>
+                <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-0.5">{t('netBalance')}</div>
                 <div className={`text-2xl font-black tracking-tighter ${(paymentStats.cashIncome - paymentStats.cashExpense) >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                   {formatAmount(paymentStats.cashIncome - paymentStats.cashExpense)}
                 </div>
@@ -346,7 +342,7 @@ export default function ReportsPage() {
                   <div>
                     <div className="text-[9px] text-zinc-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1">
                       <TrendingUp size={10} className="text-emerald-500" />
-                      {t('income') || 'Income'}
+                      {t('income')}
                     </div>
                     <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                       {formatAmount(paymentStats.cashIncome)}
@@ -355,7 +351,7 @@ export default function ReportsPage() {
                   <div>
                     <div className="text-[9px] text-zinc-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1">
                       <TrendingDown size={10} className="text-rose-500" />
-                      {t('expense') || 'Expense'}
+                      {t('expense')}
                     </div>
                     <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                       {formatAmount(paymentStats.cashExpense)}
@@ -372,10 +368,10 @@ export default function ReportsPage() {
               </div>
               <div className="text-zinc-500 dark:text-zinc-400 text-[10px] font-black uppercase tracking-widest relative z-10 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-indigo-500"></div>
-                {t('bankTransfer') || 'Bank Transfer'}
+                {t('bankTransfer')}
               </div>
               <div className="flex flex-col mt-3 relative z-10">
-                <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-0.5">Net Balance</div>
+                <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mb-0.5">{t('netBalance')}</div>
                 <div className={`text-2xl font-black tracking-tighter ${(paymentStats.bankIncome - paymentStats.bankExpense) >= 0 ? 'text-indigo-500' : 'text-rose-500'}`}>
                   {formatAmount(paymentStats.bankIncome - paymentStats.bankExpense)}
                 </div>
@@ -384,7 +380,7 @@ export default function ReportsPage() {
                   <div>
                     <div className="text-[9px] text-zinc-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1">
                       <TrendingUp size={10} className="text-indigo-500" />
-                      {t('income') || 'Income'}
+                      {t('income')}
                     </div>
                     <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                       {formatAmount(paymentStats.bankIncome)}
@@ -393,7 +389,7 @@ export default function ReportsPage() {
                   <div>
                     <div className="text-[9px] text-zinc-400 font-black uppercase tracking-widest mb-1 flex items-center gap-1">
                       <TrendingDown size={10} className="text-rose-500" />
-                      {t('expense') || 'Expense'}
+                      {t('expense')}
                     </div>
                     <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                       {formatAmount(paymentStats.bankExpense)}
@@ -414,7 +410,7 @@ export default function ReportsPage() {
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-10 relative z-10">
             <div>
               <h2 className="text-[11px] font-black text-zinc-400 dark:text-white uppercase tracking-[0.2em] mb-1">{t('incomeVsExpenses')}</h2>
-              <div className="text-xl font-black text-zinc-900 dark:text-white tracking-tight uppercase">Cash Flow Analysis</div>
+              <div className="text-xl font-black text-zinc-900 dark:text-white tracking-tight uppercase">{t('cashFlowAnalysis')}</div>
             </div>
             <div className="flex gap-6">
               <div className="flex items-center gap-2">
@@ -481,7 +477,7 @@ export default function ReportsPage() {
           <div className="bg-white dark:bg-[#0C0C0E] p-8 rounded-[40px] shadow-sm border border-zinc-200 dark:border-white/5 space-y-8">
             <div>
               <h2 className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-1">{t('topCategories')}</h2>
-              <div className="text-lg font-black text-zinc-900 dark:text-white tracking-tight uppercase">Spending Distribution</div>
+              <div className="text-lg font-black text-zinc-900 dark:text-white tracking-tight uppercase">{t('spendingDistribution')}</div>
             </div>
             
             <div className="h-[280px] w-full relative flex items-center justify-center">
@@ -533,7 +529,7 @@ export default function ReportsPage() {
           <div className="bg-white dark:bg-[#0C0C0E] p-8 rounded-[40px] shadow-sm border border-zinc-200 dark:border-white/5 space-y-8">
             <div>
               <h2 className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-1">{t('growth')}</h2>
-              <div className="text-lg font-black text-zinc-900 dark:text-white tracking-tight uppercase">Performance Overview</div>
+              <div className="text-lg font-black text-zinc-900 dark:text-white tracking-tight uppercase">{t('performanceOverview')}</div>
             </div>
             
             <div className="h-[280px] w-full relative">

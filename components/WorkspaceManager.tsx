@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from './LanguageProvider';
 
 export default function WorkspaceManager() {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const { 
     groups, 
     activeGroupId, 
@@ -57,20 +57,20 @@ export default function WorkspaceManager() {
   const handleAcceptInvite = async (groupId: string, inviteId: string) => {
     const success = await acceptInvite(groupId, inviteId);
     if (success) {
-      toast.success('Joined workspace');
+      toast.success(t('joinedWorkspace'));
       loadMyInvites();
     } else {
-      toast.error('Failed to join workspace');
+      toast.error(t('joinWorkspaceFailed'));
     }
   };
 
   const handleDeclineInvite = async (groupId: string, inviteId: string) => {
     const success = await declineInvite(groupId, inviteId);
     if (success) {
-      toast.success('Invitation declined');
+      toast.success(t('invitationDeclined'));
       loadMyInvites();
     } else {
-      toast.error('Failed to decline invitation');
+      toast.error(t('declineInviteFailed'));
     }
   };
 
@@ -92,11 +92,11 @@ export default function WorkspaceManager() {
     setIsInviting(true);
     const success = await inviteMember(groupId, invitingEmail);
     if (success) {
-      toast.success('Invitation sent');
+      toast.success(t('invitationSent'));
       setInvitingEmail('');
       loadInvites(groupId);
     } else {
-      toast.error('Failed to send invitation');
+      toast.error(t('sendInviteFailed'));
     }
     setIsInviting(false);
   };
@@ -104,10 +104,10 @@ export default function WorkspaceManager() {
   const handleRevokeInvite = async (groupId: string, inviteId: string) => {
     const success = await revokeInvite(groupId, inviteId);
     if (success) {
-      toast.success('Invitation revoked');
+      toast.success(t('invitationRevoked'));
       loadInvites(groupId);
     } else {
-      toast.error('Failed to revoke invitation');
+      toast.error(t('revokeInviteFailed'));
     }
   };
 
@@ -116,10 +116,10 @@ export default function WorkspaceManager() {
     // For simplicity, we'll just send it again
     const success = await inviteMember(groupId, email);
     if (success) {
-      toast.success('Invitation resent');
+      toast.success(t('invitationResent'));
       loadInvites(groupId);
     } else {
-      toast.error('Failed to resend invitation');
+      toast.error(t('resendInviteFailed'));
     }
   };
 
@@ -127,11 +127,11 @@ export default function WorkspaceManager() {
     if (!newGroupName.trim()) return;
     const id = await createGroup(newGroupName);
     if (id) {
-      toast.success('Workspace created!');
+      toast.success(t('workspaceCreated'));
       setIsCreating(false);
       setNewGroupName('');
     } else {
-      toast.error('Failed to create workspace');
+      toast.error(t('createWorkspaceFailed'));
     }
   };
 
@@ -139,11 +139,11 @@ export default function WorkspaceManager() {
     if (!joinGroupId.trim()) return;
     const success = await joinGroup(joinGroupId);
     if (success) {
-      toast.success('Joined workspace!');
+      toast.success(t('joinedWorkspace'));
       setIsJoining(false);
       setJoinGroupId('');
     } else {
-      toast.error('Failed to join workspace. Check the ID.');
+      toast.error(t('joinWorkspaceFailed'));
     }
   };
 
@@ -151,10 +151,10 @@ export default function WorkspaceManager() {
     if (!editName.trim()) return;
     const success = await updateGroupName(id, editName);
     if (success) {
-      toast.success('Workspace renamed');
+      toast.success(t('workspaceRenamed'));
       setEditingGroupId(null);
     } else {
-      toast.error('Failed to rename workspace');
+      toast.error(t('renameWorkspaceFailed'));
     }
   };
 
@@ -164,10 +164,10 @@ export default function WorkspaceManager() {
     setConfirmingDelete(null);
     const success = await deleteGroup(id);
     if (success) {
-      toast.success('Workspace deleted');
+      toast.success(t('workspaceDeleted'));
       setShowSettings(null);
     } else {
-      toast.error('Failed to delete workspace');
+      toast.error(t('deleteWorkspaceFailed'));
     }
   };
 
@@ -177,29 +177,29 @@ export default function WorkspaceManager() {
     setConfirmingRemove(null);
     const success = await removeMember(groupId, memberId);
     if (success) {
-      toast.success(memberId === user?.uid ? 'Left workspace' : 'Member removed');
+      toast.success(memberId === user?.uid ? t('leftWorkspace') : t('memberRemoved'));
       if (memberId === user?.uid) setShowSettings(null);
     } else {
-      toast.error('Failed to remove member');
+      toast.error(t('removeMemberFailed'));
     }
   };
 
   const copyId = (id: string) => {
     navigator.clipboard.writeText(id);
-    toast.success('Workspace ID copied to clipboard');
+    toast.success(t('workspaceIdCopied'));
   };
 
   const copyLink = (id: string) => {
     const url = `${window.location.origin}?join=${id}`;
     navigator.clipboard.writeText(url);
-    toast.success('Shareable link copied to clipboard');
+    toast.success(t('workspaceLinkCopied'));
   };
 
   return (
     <div className="space-y-4">
       {myInvites.length > 0 && (
         <div className="space-y-2 mb-6">
-          <label className="text-sm font-semibold text-zinc-900 dark:text-white uppercase tracking-wider">{t('invitations' as any) || 'Invitations'}:</label>
+          <label className="text-sm font-semibold text-zinc-900 dark:text-white uppercase tracking-wider">{t('invitations')}:</label>
           {myInvites.map(invite => (
             <div key={invite.id} className="flex items-center justify-between p-3 rounded-xl border bg-indigo-50 border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/30">
                <div className="flex items-center gap-3 overflow-hidden">
@@ -207,22 +207,22 @@ export default function WorkspaceManager() {
                   <Mail size={16} />
                 </div>
                 <div className="overflow-hidden">
-                  <div className="text-sm font-bold text-zinc-900 dark:text-white truncate">You have been invited</div>
-                  <div className="text-xs text-zinc-500 truncate mt-0.5">Workspace Invite</div>
+                  <div className="text-sm font-bold text-zinc-900 dark:text-white truncate">{t('youWereInvited')}</div>
+                  <div className="text-xs text-zinc-500 truncate mt-0.5">{t('workspaceInvite')}</div>
                 </div>
               </div>
               <div className="flex items-center gap-1">
                 <button 
                   onClick={() => handleAcceptInvite(invite.groupId, invite.id)}
                   className="p-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-colors"
-                  title="Accept"
+                  title={t('accept')}
                 >
                   <Check size={16} />
                 </button>
                 <button 
                   onClick={() => handleDeclineInvite(invite.groupId, invite.id)}
                   className="p-2 text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors"
-                  title="Decline"
+                  title={t('decline')}
                 >
                   <X size={16} />
                 </button>
@@ -272,21 +272,21 @@ export default function WorkspaceManager() {
                  <button 
                     onClick={(e) => { e.stopPropagation(); copyLink(g.id); }}
                     className="p-1.5 text-zinc-400 hover:text-indigo-500 transition-colors rounded-lg hover:bg-black/5 dark:hover:bg-white/5"
-                    title="Copy Shareable Link"
+                    title={t('copyWorkspaceLink')}
                  >
                    <LinkIcon size={16} />
                  </button>
                  <button 
                     onClick={(e) => { e.stopPropagation(); copyId(g.id); }}
                     className="p-1.5 text-zinc-400 hover:text-indigo-500 transition-colors rounded-lg hover:bg-black/5 dark:hover:bg-white/5"
-                    title="Copy Invite ID"
+                    title={t('copyInviteId')}
                  >
                    <Copy size={16} />
                  </button>
                  <button 
                     onClick={(e) => { e.stopPropagation(); setShowSettings(g.id); }}
                     className={`p-1.5 transition-colors rounded-lg hover:bg-black/5 dark:hover:bg-white/5 ${showSettings === g.id ? 'text-indigo-500 bg-black/5' : 'text-zinc-400 hover:text-indigo-500'}`}
-                    title="Workspace Settings"
+                    title={t('workspaceSettings')}
                  >
                    <Settings size={16} />
                  </button>
@@ -357,7 +357,7 @@ export default function WorkspaceManager() {
                      <h3 className="font-black text-lg text-zinc-900 dark:text-white leading-none uppercase tracking-tight truncate max-w-[200px]">
                        {groups.find(g => g.id === showSettings)?.name}
                      </h3>
-                     <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1">Workspace Settings</p>
+                     <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1">{t('workspaceSettings')}</p>
                    </div>
                 </div>
                 <button onClick={() => setShowSettings(null)} className="w-10 h-10 flex items-center justify-center bg-zinc-100 dark:bg-white/5 text-zinc-500 rounded-2xl hover:bg-zinc-200 dark:hover:bg-white/10 transition-colors">
@@ -466,7 +466,7 @@ export default function WorkspaceManager() {
 
                           <div className="space-y-2 mt-4">
                             {loadingInvites ? (
-                              <div className="text-[10px] text-center text-zinc-500 py-2">Loading invites...</div>
+                              <div className="text-[10px] text-center text-zinc-500 py-2">{t('loadingInvitations')}</div>
                             ) : pendingInvites.length > 0 && (
                               <div className="space-y-2">
                                 <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">{t('pendingInvitations')}</span>

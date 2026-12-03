@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowLeft, Plus, Trash2, Edit2, Phone, Mail, MapPin, User, Search, History, Sparkles, X, Check, Users, LayoutGrid, List } from 'lucide-react';
+import { formatDate } from '@/lib/dates';
+import { ArrowLeft, Plus, Trash2, Edit2, Phone, Mail, MapPin, User, Search, History, X, Check, Users, LayoutGrid, List } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -136,7 +137,7 @@ export default function ClientsPage() {
         });
       }
       
-      toast.success(id ? t('clientUpdated' as any) : t('clientAdded' as any));
+      toast.success(id ? t('clientUpdated') : t('clientAdded'));
       setIsEditing(null);
       setIsAdding(false);
       setFormData({ name: '', company: '', email: '', phone: '', address: '', clientGroup: '' });
@@ -168,7 +169,7 @@ export default function ClientsPage() {
         });
       }
 
-      toast.success(t('clientDeleted' as any));
+      toast.success(t('clientDeleted'));
       fetchClients();
     } catch (e) {
       toast.error(t('deleteFailed'));
@@ -220,10 +221,6 @@ export default function ClientsPage() {
              </div>
              <div>
                <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight leading-none">{t('clients')}</h1>
-               <div className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest mt-1 flex items-center gap-1.5 label-sparkle">
-                 <Sparkles size={10} />
-                 Customer Relationship
-               </div>
              </div>
           </div>
           <button onClick={startAdd} className="w-10 h-10 bg-indigo-500 dark:bg-indigo-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20 hover:scale-105 active:scale-95 transition-all">
@@ -243,20 +240,21 @@ export default function ClientsPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('searchClients' as any) || "Search clients..."}
+              placeholder={t('searchClients')}
               className="w-full bg-white dark:bg-[#0C0C0E] border border-zinc-200 dark:border-white/5 rounded-[24px] pl-12 pr-4 py-4 text-sm font-bold text-zinc-900 dark:text-white focus:outline-none focus:ring-4 focus:ring-indigo-500/5 transition-all shadow-sm"
             />
           </div>
           <div className="flex gap-4 sm:w-auto">
-            <div className="relative z-20 flex-1 sm:w-48">
+            <div className="relative z-20 min-w-0 flex-1 sm:w-48">
               <Dropdown
                 value={filterGroup}
                 onChange={(val) => setFilterGroup(val)}
                 options={[
-                  { label: 'All Groups', value: 'all' },
+                  { label: t('allGroups'), value: 'all' },
                   ...availableGroups.map(g => ({ label: g, value: g })),
-                  { label: 'Ungrouped', value: 'ungrouped' }
+                  { label: t('ungrouped'), value: 'ungrouped' }
                 ]}
+                menuClassName="w-full !min-w-0"
                 buttonClassName="w-full h-full bg-white dark:bg-[#0C0C0E] border-zinc-200 dark:border-white/5 rounded-[24px] px-5 py-4 text-sm font-bold text-zinc-900 dark:text-white"
               />
             </div>
@@ -294,7 +292,7 @@ export default function ClientsPage() {
                     <h2 className="text-xl font-black text-zinc-900 dark:text-white uppercase tracking-tight leading-none">
                       {isAdding ? t('addClient') : t('edit')}
                     </h2>
-                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1">Client Information</p>
+                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1">{t('clientInformation')}</p>
                   </div>
                 </div>
                 
@@ -305,16 +303,16 @@ export default function ClientsPage() {
                       <input 
                         value={formData.name} 
                         onChange={e => setFormData({...formData, name: e.target.value})} 
-                        placeholder="John Doe" 
+                        placeholder={t('clientNameExample')}
                         className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-[20px] px-5 py-4 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-indigo-500/5 focus:border-indigo-500 transition-all" 
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">{t('company' as any) || 'Company'}</label>
+                      <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">{t('company')}</label>
                       <input 
                         value={formData.company} 
                         onChange={e => setFormData({...formData, company: e.target.value})} 
-                        placeholder="Acme Corp" 
+                        placeholder={t('companyExample')}
                         className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-[20px] px-5 py-4 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-indigo-500/5 focus:border-indigo-500 transition-all" 
                       />
                     </div>
@@ -346,19 +344,19 @@ export default function ClientsPage() {
                     <textarea 
                       value={formData.address} 
                       onChange={e => setFormData({...formData, address: e.target.value})} 
-                      placeholder="123 Street, Vientiane" 
+                      placeholder={t('addressExample')}
                       rows={3}
                       className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-[20px] px-5 py-4 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-indigo-500/5 focus:border-indigo-500 translation-all resize-none" 
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">Client Group (Optional)</label>
+                    <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] ml-1">{t('clientGroupOptional')}</label>
                     <input 
                       list="client-groups"
                       value={formData.clientGroup} 
                       onChange={e => setFormData({...formData, clientGroup: e.target.value})} 
-                      placeholder="e.g. VIP Clients, Prospects" 
+                      placeholder={t('clientGroupExample')}
                       className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-[20px] px-5 py-4 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-indigo-500/5 focus:border-indigo-500 transition-all" 
                     />
                     <datalist id="client-groups">
@@ -392,7 +390,7 @@ export default function ClientsPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <div className="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
-            <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest animate-pulse">Syncing clients...</p>
+            <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest animate-pulse">{t('loadingClients')}</p>
           </div>
         ) : clients.length === 0 && !isAdding ? (
           <motion.div 
@@ -405,7 +403,6 @@ export default function ClientsPage() {
              </div>
              <div>
                <h3 className="text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight">{t('noClients')}</h3>
-               <p className="text-xs text-zinc-500 font-medium mt-1">Start growing your network today.</p>
              </div>
              <button onClick={startAdd} className="bg-indigo-500 hover:bg-indigo-400 text-white px-8 py-3.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-indigo-500/20 transition-all">
                + {t('addClient')}
@@ -424,7 +421,7 @@ export default function ClientsPage() {
             {filteredClients.length === 0 && searchQuery && (
               <div className="col-span-full bg-white dark:bg-[#0C0C0E] p-16 rounded-[32px] border border-zinc-200 dark:border-white/5 text-center">
                 <Search size={40} className="mx-auto text-zinc-200 dark:text-zinc-800 mb-4" />
-                <p className="text-sm font-black text-zinc-400 uppercase tracking-widest">No clients match your search</p>
+                <p className="text-sm font-black text-zinc-400 uppercase tracking-widest">{t('noMatchingClients')}</p>
               </div>
             )}
             
@@ -501,9 +498,9 @@ function ClientRow({ client, viewMode, onEdit, onDelete, confirmingDelete, cance
                className="absolute inset-y-0 right-0 bg-red-500/20 backdrop-blur-md px-4 flex items-center gap-2 border-l border-red-500/20"
                onClick={e => e.stopPropagation()}
              >
-               <span className="text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest mr-2">{t('delete')}?</span>
-               <button onClick={cancelDelete} className="px-3 py-1.5 bg-white dark:bg-black/40 text-zinc-700 dark:text-white rounded-lg text-[10px] font-black uppercase tracking-widest">NO</button>
-               <button onClick={confirmDelete} className="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest shadow-md">YES</button>
+               <span className="text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest mr-2">{t('deleteClient')}</span>
+               <button onClick={cancelDelete} className="px-3 py-1.5 bg-white dark:bg-black/40 text-zinc-700 dark:text-white rounded-lg text-[10px] font-black uppercase tracking-widest">{t('cancel')}</button>
+               <button onClick={confirmDelete} className="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest shadow-md">{t('confirm')}</button>
              </motion.div>
           )}
         </AnimatePresence>
@@ -584,10 +581,10 @@ function ClientRow({ client, viewMode, onEdit, onDelete, confirmingDelete, cance
               exit={{ opacity: 0, height: 0 }}
               className="bg-rose-500/10 p-4 rounded-2xl border border-rose-500/20 text-center space-y-3 mt-4"
             >
-               <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest">{t('delete')} this client?</p>
+               <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest">{t('deleteClient')}</p>
                <div className="flex gap-2">
-                 <button onClick={confirmDelete} className="flex-1 py-2 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-500/20">YES</button>
-                 <button onClick={cancelDelete} className="flex-1 py-2 bg-white dark:bg-white/10 text-zinc-700 dark:text-white rounded-xl text-[10px] font-black uppercase tracking-widest">NO</button>
+                 <button onClick={confirmDelete} className="flex-1 py-2 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-500/20">{t('confirm')}</button>
+                 <button onClick={cancelDelete} className="flex-1 py-2 bg-white dark:bg-white/10 text-zinc-700 dark:text-white rounded-xl text-[10px] font-black uppercase tracking-widest">{t('cancel')}</button>
                </div>
             </motion.div>
           )}
@@ -599,7 +596,7 @@ function ClientRow({ client, viewMode, onEdit, onDelete, confirmingDelete, cance
           <div className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600"></div>
           {client.createdBy && `Added by ${client.createdBy}`}
         </div>
-        {client.updatedAt && (client.updatedAt.toDate ? client.updatedAt.toDate().toLocaleDateString() : new Date(client.updatedAt).toLocaleDateString())}
+        {formatDate(client.updatedAt)}
       </div>
 
       <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>

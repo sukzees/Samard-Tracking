@@ -1,5 +1,8 @@
 'use client';
 
+import FilterMenu from '@/components/FilterMenu';
+import { formatDate, parseDateInput } from '@/lib/dates';
+import DateInput from '@/components/DateInput';
 import { ArrowLeft, FileText, Plus, Search, ArrowUpDown, Check, CheckSquare, Trash2, X, Eye, Edit2, LayoutGrid, List, History, Sparkles, Filter } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -178,7 +181,7 @@ export default function InvoicesList() {
       
       setSelectedInvoices([]);
       setIsSelectionMode(false);
-      toast.success(t('saveSuccess' as any) || 'Success');
+      toast.success(t('saveSuccess'));
     } catch (e) {
       console.error(e);
       toast.error(t('saveFailed'));
@@ -282,7 +285,7 @@ export default function InvoicesList() {
               type="text" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={(t('searchInvoices' as any) || "Search invoices...") as string} 
+              placeholder={t('searchInvoices')}
               className="w-full bg-white dark:bg-[#141417] border border-zinc-200 dark:border-white/5 rounded-[20px] py-4 pl-12 pr-4 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-sm"
             />
           </div>
@@ -300,27 +303,22 @@ export default function InvoicesList() {
             
             <div className="relative">
               <button 
+                aria-label={t('sort')}
+                aria-expanded={showSortMenu}
                 onClick={() => setShowSortMenu(!showSortMenu)}
                 className="px-6 py-4 h-14 bg-white dark:bg-[#141417] border border-zinc-200 dark:border-white/5 rounded-[20px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all flex items-center justify-center gap-3 text-sm font-black uppercase tracking-tighter shadow-sm"
               >
                 <Filter size={18} />
-                <span className="hidden sm:inline">{(t('sort' as any) || "Sort") as string}</span>
+                <span className="hidden sm:inline">{t('sort')}</span>
               </button>
 
               {showSortMenu && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setShowSortMenu(false)}></div>
-                  <motion.div 
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    className="absolute right-0 top-[calc(100%+12px)] w-56 bg-white dark:bg-[#1C1C21] border border-zinc-200 dark:border-white/10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] z-50 overflow-hidden py-2"
-                  >
-                    <div className="px-4 py-2 text-[10px] font-black text-zinc-400 uppercase tracking-widest border-b border-zinc-100 dark:border-white/5 mb-2">{t('sort' as any) || "Sort by"}</div>
-                    <SortOption label={t('date')} field="date" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('date')} />
-                    <SortOption label={t('amount')} field="amount" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('amount')} />
-                    <SortOption label={t('status' as any) || 'Status'} field="status" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('status')} />
-                  </motion.div>
-                </>
+                <FilterMenu onClose={() => setShowSortMenu(false)}>
+                  <div className="px-4 py-2 text-[10px] font-black text-zinc-400 uppercase tracking-widest border-b border-zinc-100 dark:border-white/5 mb-2">{t('sortBy')}</div>
+                  <SortOption label={t('date')} field="date" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('date')} />
+                  <SortOption label={t('amount')} field="amount" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('amount')} />
+                  <SortOption label={t('status')} field="status" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('status')} />
+                </FilterMenu>
               )}
             </div>
 
@@ -336,7 +334,7 @@ export default function InvoicesList() {
         {loading ? (
            <div className="flex flex-col items-center justify-center py-24 gap-4">
              <div className="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
-             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest animate-pulse">Loading Invoices...</p>
+             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest animate-pulse">{t('loadingInvoices')}</p>
            </div>
         ) : (
           <motion.div 
@@ -362,7 +360,7 @@ export default function InvoicesList() {
                     id={inv.invoiceNumber} 
                     name={inv.clientName} 
                     amount={formatAmount(inv.total, inv.currency)} 
-                    status={inv.status === 'Paid' ? t('paid') : inv.status === 'Sent' ? t('sent') : inv.status === 'Overdue' ? (t('overdue' as any) || 'Overdue') : t('pending')} 
+                    status={inv.status === 'Paid' ? t('paid') : inv.status === 'Sent' ? t('sent') : inv.status === 'Overdue' ? (t('overdue')) : t('pending')}
                     statusColor={inv.status === 'Paid' ? 'text-emerald-500' : inv.status === 'Sent' ? 'text-indigo-500' : inv.status === 'Overdue' ? 'text-rose-500' : 'text-orange-500'} 
                     dotColor={inv.status === 'Paid' ? 'bg-emerald-500' : inv.status === 'Sent' ? 'bg-indigo-500' : inv.status === 'Overdue' ? 'bg-rose-500' : 'bg-orange-500'} 
                     iconColor={inv.status === 'Paid' ? 'text-emerald-500' : inv.status === 'Sent' ? 'text-indigo-500' : inv.status === 'Overdue' ? 'text-rose-500' : 'text-orange-500'} 
@@ -386,7 +384,7 @@ export default function InvoicesList() {
       {/* Floating Bulk Action Bar */}
       {isSelectionMode && selectedInvoices.length > 0 && (
         <div className="fixed bottom-24 left-1/2 -translate-x-1/2 bg-white dark:bg-[#1C1C21] border border-zinc-200 dark:border-white/10 rounded-full px-4 py-3 shadow-2xl z-50 flex items-center gap-3 w-max">
-          <span className="text-sm font-bold text-zinc-900 dark:text-white px-2.5 whitespace-nowrap">{selectedInvoices.length} {(t('selected' as any) || "selected")}</span>
+          <span className="text-sm font-bold text-zinc-900 dark:text-white px-2.5 whitespace-nowrap">{selectedInvoices.length} {(t('selected'))}</span>
           <button 
             onClick={handleBulkMarkAsPaid} 
             disabled={isBulkActionLoading} 
@@ -418,7 +416,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
   const [invoiceNumber, setInvoiceNumber] = useState(`INV-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000)}`);
   const [clientName, setClientName] = useState('');
   const [clientAddress, setClientAddress] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(formatDate(new Date()));
   const [dueDate, setDueDate] = useState('');
   const [currency, setCurrency] = useState(globalCurrency);
   const [status, setStatus] = useState('Pending');
@@ -441,7 +439,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
             setInvoiceNumber(data.invoiceNumber || '');
             setClientName(data.clientName || '');
             setClientAddress(data.clientAddress || '');
-            setDate(data.date || '');
+            setDate(formatDate(data.date));
             setDueDate(data.dueDate || '');
             if (data.currency) setCurrency(data.currency);
             if (data.status) setStatus(data.status);
@@ -461,7 +459,10 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
             if (parsed.invoiceNumber) setInvoiceNumber(parsed.invoiceNumber);
             if (parsed.clientName) setClientName(parsed.clientName);
             if (parsed.clientAddress) setClientAddress(parsed.clientAddress);
-            if (parsed.date) setDate(parsed.date);
+            if (typeof parsed.date === 'string') {
+              const oldDraftDate = /^\d{4}-\d{2}-\d{2}$/.test(parsed.date);
+              setDate(oldDraftDate ? formatDate(parsed.date) : parsed.date);
+            }
             if (parsed.dueDate) setDueDate(parsed.dueDate);
             if (parsed.currency) setCurrency(parsed.currency);
             if (parsed.status) setStatus(parsed.status);
@@ -521,6 +522,11 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
 
   const handleSave = async () => {
     if (!user || !clientName || items.length === 0) return;
+    const storedDate = date.trim() ? parseDateInput(date) : '';
+    if (storedDate === null) {
+      toast.error(t('invalidDateFormat'));
+      return;
+    }
     setIsSubmitting(true);
     
     try {
@@ -538,7 +544,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
         groupId: activeGroupId || user.uid,
         clientName,
         clientAddress,
-        date,
+        date: storedDate,
         dueDate,
         currency,
         subtotal,
@@ -571,7 +577,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
       });
 
       if (!editId) safeStorage.removeItem('invoice_draft');
-      toast.success(editId ? t('invoiceUpdated' as any) : t('invoiceSaved'));
+      toast.success(editId ? t('invoiceUpdated') : t('invoiceSaved'));
       onSave();
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, 'invoices');
@@ -596,7 +602,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
           <ArrowLeft size={24} />
         </button>
         <h1 className="text-[16px] font-bold text-zinc-900 dark:text-white tracking-tight">
-            {editId ? t('editInvoice' as any) : t('newInvoice')}
+            {editId ? t('editInvoice') : t('newInvoice')}
         </h1>
         <div className="w-8"></div>
       </header>
@@ -621,7 +627,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
                 onClick={() => setShowClientList(true)}
                 className="flex items-center gap-1 text-indigo-500 hover:text-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 px-2 py-0.5 rounded-full transition-colors"
               >
-                <Plus size={10} strokeWidth={3} /> {t('select' as any) || 'Select'}
+                <Plus size={10} strokeWidth={3} /> {t('select')}
               </button>
             </label>
             <input 
@@ -629,7 +635,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
               value={clientName} 
               onChange={e => setClientName(e.target.value)}
               className="w-full bg-black/5 dark:bg-black/20 border border-zinc-300 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500 transition-colors"
-              placeholder="e.g. Acme Corp"
+              placeholder={t('companyExample')}
             />
             {showClientList && (
               <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
@@ -643,7 +649,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
                   </div>
                   <div className="overflow-y-auto p-2">
                     {clients.length === 0 ? (
-                      <div className="p-6 text-center text-sm text-zinc-500">{t('noClients' as any) || 'No clients found.'}</div>
+                      <div className="p-6 text-center text-sm text-zinc-500">{t('noClients')}</div>
                     ) : (
                       clients.map(client => (
                         <button 
@@ -668,12 +674,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
 
           <div>
             <label className="text-[11px] text-zinc-500 font-bold uppercase tracking-wider mb-1 block">{t('date')}</label>
-            <input 
-              type="date" 
-              value={date} 
-              onChange={e => setDate(e.target.value)}
-              className="w-full bg-black/5 dark:bg-black/20 border border-zinc-300 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500 transition-colors"
-            />
+            <DateInput value={date} onChange={setDate} />
           </div>
 
           <div className="relative z-50">
@@ -691,15 +692,15 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
           </div>
 
           <div className="relative z-10">
-            <label className="text-[11px] text-zinc-500 font-bold uppercase tracking-wider mb-1 block">{t('status' as any) || 'Status'}</label>
+            <label className="text-[11px] text-zinc-500 font-bold uppercase tracking-wider mb-1 block">{t('status')}</label>
             <Dropdown
               value={status}
               onChange={(val) => setStatus(val)}
               options={[
-                { label: 'Pending', value: 'Pending' },
-                { label: 'Sent', value: 'Sent' },
-                { label: 'Paid', value: 'Paid' },
-                { label: 'Overdue', value: 'Overdue' },
+                { label: t('pending'), value: 'Pending' },
+                { label: t('sent'), value: 'Sent' },
+                { label: t('paid'), value: 'Paid' },
+                { label: t('overdue'), value: 'Overdue' },
               ]}
               buttonClassName="w-full bg-black/5 dark:bg-black/20 border-zinc-300 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-zinc-900 dark:text-white focus:ring-indigo-500 font-normal"
             />
@@ -712,7 +713,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
               onChange={e => setClientAddress(e.target.value)}
               rows={2}
               className="w-full bg-black/5 dark:bg-black/20 border border-zinc-300 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500 transition-colors resize-none"
-              placeholder="Client Address"
+              placeholder={t('address')}
             />
           </div>
         </div>
@@ -776,7 +777,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
           disabled={isSubmitting || !clientName || items.length === 0}
           className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl transition-all tracking-wide"
         >
-          {isSubmitting ? t('saving') : (editId ? t('save' as any) : t('newInvoice'))}
+          {isSubmitting ? t('saving') : (editId ? t('save') : t('newInvoice'))}
         </button>
       </div>
     </main>
@@ -784,6 +785,7 @@ function InvoiceForm({ editId, onSave, onCancel }: { editId: string | null, onSa
 }
 
 function InvoiceRow({ id, name, amount, status, statusColor, dotColor, iconColor, dbId, isSelectionMode, isSelected, onToggle, onEdit, onDelete, viewMode }: { id: string, name: string, amount: string, status: string, statusColor: string, dotColor: string, iconColor: string, dbId: string, isSelectionMode?: boolean, isSelected?: boolean, onToggle?: () => void, onEdit?: () => void, onDelete?: () => void, viewMode?: 'list' | 'grid' }) {
+  const { t } = useLanguage();
   if (viewMode === 'grid') {
     return (
       <div className={`p-4 rounded-3xl transition-all relative group overflow-hidden border ${isSelected ? 'bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30' : 'bg-white dark:bg-[#141417] border-zinc-200 dark:border-white/5 hover:border-indigo-300 dark:hover:border-indigo-500/30'}`}>
@@ -888,28 +890,28 @@ function InvoiceRow({ id, name, amount, status, statusColor, dotColor, iconColor
           <Link 
             href={`/invoices/view?id=${dbId}`}
             className="h-full px-4 bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-400 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-white/20"
-            title="View"
+            title={t('view')}
           >
             <Eye size={16} />
           </Link>
           <button 
             onClick={(e) => { e.stopPropagation(); onEdit && onEdit(); }}
             className="h-full px-4 bg-indigo-500 text-white flex items-center justify-center hover:bg-indigo-600"
-            title="Edit"
+            title={t('edit')}
           >
             <Edit2 size={16} />
           </button>
           <Link 
             href={`/history?type=invoice&id=${dbId}`}
             className="h-full px-4 bg-indigo-500 text-white flex items-center justify-center hover:bg-indigo-600"
-            title="History"
+            title={t('history')}
           >
             <History size={16} />
           </Link>
           <button 
             onClick={(e) => { e.stopPropagation(); onDelete && onDelete(); }}
             className="h-full px-4 bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600"
-            title="Delete"
+            title={t('delete')}
           >
             <Trash2 size={16} />
           </button>

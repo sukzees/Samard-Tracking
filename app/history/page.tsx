@@ -1,5 +1,6 @@
 'use client';
 
+import { formatDate, formatDateTime } from '@/lib/dates';
 import { ArrowLeft, History, Clock, FileText, ReceiptText, Wallet, User, Plus, Edit2, Trash2, ShieldAlert, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo } from 'react';
@@ -174,7 +175,7 @@ export default function HistoryPage() {
                 if (['userId', 'groupId', 'id', 'createdAt', 'updatedAt', 'items'].includes(key)) return null;
                 if (value === null || value === undefined) return null;
                 const isMonetary = ['amount', 'total', 'subtotal', 'rate', 'price', 'tax'].includes(key.toLowerCase());
-                const displayValue = isMonetary && typeof value === 'number' 
+                const displayValue = key === 'date' || key === 'dueDate' ? formatDate(value) : isMonetary && typeof value === 'number'
                   ? formatAmount(value)
                   : (typeof value === 'object' ? JSON.stringify(value) : String(value));
                   
@@ -215,10 +216,11 @@ export default function HistoryPage() {
             <div className="space-y-4">
               {changedKeys.map(key => {
                 const isMonetary = ['amount', 'total', 'subtotal', 'rate', 'price', 'tax'].includes(key.toLowerCase());
-                const oldDisplay = isMonetary && typeof oldVal[key] === 'number' 
+                const isDate = key === 'date' || key === 'dueDate';
+                const oldDisplay = isDate ? formatDate(oldVal[key]) || t('none') : isMonetary && typeof oldVal[key] === 'number'
                   ? formatAmount(oldVal[key]) 
-                  : String(oldVal[key] || 'None');
-                const newDisplay = isMonetary && typeof newVal[key] === 'number' 
+                  : String(oldVal[key] || t('none'));
+                const newDisplay = isDate ? formatDate(newVal[key]) || t('none') : isMonetary && typeof newVal[key] === 'number'
                   ? formatAmount(newVal[key]) 
                   : String(newVal[key]);
 
@@ -263,7 +265,7 @@ export default function HistoryPage() {
             <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight leading-none">{t('history')}</h1>
             <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1 flex items-center gap-1.5">
               <Sparkles size={10} />
-              Recent Activities
+              {t('recentActivities')}
             </div>
           </div>
         </div>
@@ -276,7 +278,7 @@ export default function HistoryPage() {
             <div className="flex items-center gap-2">
               <Sparkles size={16} className="text-indigo-500 animate-pulse" />
               <h3 className="text-xs font-black uppercase text-zinc-900 dark:text-white tracking-widest">
-                {t('smartFilter') || 'Smart Filter'}
+                {t('smartFilter')}
               </h3>
               {(selectedUser || selectedType || selectedAction) && (
                 <button
@@ -287,22 +289,21 @@ export default function HistoryPage() {
                   }}
                   className="ml-auto text-[10px] font-bold text-rose-500 uppercase tracking-widest hover:underline"
                 >
-                  Clear Filters
-                </button>
+                  {t('clearFilters')}</button>
               )}
             </div>
 
             <div className="space-y-3">
               {/* Filter by Entity Type */}
               <div className="space-y-1.5">
-                <span className="text-[9px] font-black uppercase text-zinc-400 tracking-wider block">Entity Type</span>
+                <span className="text-[9px] font-black uppercase text-zinc-400 tracking-wider block">{t('entityType')}</span>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { value: '', label: 'All' },
-                    { value: 'invoice', label: t('invoice') || 'Invoice' },
-                    { value: 'expense', label: t('expense') || 'Expense' },
-                    { value: 'income', label: t('income') || 'Income' },
-                    { value: 'client', label: t("clients") || 'Client' }
+                    { value: '', label: t('all') },
+                    { value: 'invoice', label: t('invoice') },
+                    { value: 'expense', label: t('expense') },
+                    { value: 'income', label: t('income') },
+                    { value: 'client', label: t('clients') }
                   ].map((ent) => (
                     <button
                       key={ent.value}
@@ -322,7 +323,7 @@ export default function HistoryPage() {
               {/* Filter by User */}
               {uniqueUsers.length > 1 && (
                 <div className="space-y-1.5">
-                  <span className="text-[9px] font-black uppercase text-zinc-400 tracking-wider block">Performed By</span>
+                  <span className="text-[9px] font-black uppercase text-zinc-400 tracking-wider block">{t('performedBy')}</span>
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => setSelectedUser('')}
@@ -332,13 +333,12 @@ export default function HistoryPage() {
                           : 'bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/5 hover:bg-zinc-100 dark:hover:bg-white/10'
                       }`}
                     >
-                      Everyone
-                    </button>
+                      {t('everyone')}</button>
                     {uniqueUsers.map((userN) => (
                       <button
                         key={userN}
                         onClick={() => setSelectedUser(userN)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold tracking-tight transition-all border ${
+                        className={`max-w-full [overflow-wrap:anywhere] px-3 py-1.5 rounded-xl text-xs font-semibold tracking-tight transition-all border ${
                           selectedUser === userN
                             ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
                             : 'bg-zinc-50 dark:bg-white/5 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-white/5 hover:bg-zinc-100 dark:hover:bg-white/10'
@@ -353,14 +353,14 @@ export default function HistoryPage() {
 
               {/* Filter by Action */}
               <div className="space-y-1.5">
-                <span className="text-[9px] font-black uppercase text-zinc-400 tracking-wider block">Action</span>
+                <span className="text-[9px] font-black uppercase text-zinc-400 tracking-wider block">{t('action')}</span>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    { value: '', label: 'All' },
-                    { value: 'create', label: t('created') || 'Create' },
-                    { value: 'update', label: t('updated') || 'Update' },
-                    { value: 'delete', label: t('deleted') || 'Delete' },
-                    { value: 'status_change', label: t('statusChanged') || 'Status Change' }
+                    { value: '', label: t('all') },
+                    { value: 'create', label: t('created') },
+                    { value: 'update', label: t('updated') },
+                    { value: 'delete', label: t('deleted') },
+                    { value: 'status_change', label: t('statusChanged') }
                   ].map((actn) => (
                     <button
                       key={actn.value}
@@ -383,7 +383,7 @@ export default function HistoryPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-4">
              <div className="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
-             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest animate-pulse">Loading History...</p>
+             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest animate-pulse">{t('loadingHistory')}</p>
            </div>
         ) : activities.length === 0 ? (
           <div className="bg-white dark:bg-[#0C0C0E] p-12 rounded-[40px] border border-zinc-200 dark:border-white/5 text-center shadow-sm">
@@ -392,14 +392,12 @@ export default function HistoryPage() {
             </div>
             <h2 className="text-xl font-black text-zinc-900 dark:text-white mb-2 uppercase tracking-tight">{t('noHistory')}</h2>
             <p className="text-zinc-500 text-sm max-w-xs mx-auto font-medium">
-              Changes you make to your invoices, expenses, and clients will appear here.
-            </p>
+              {t('historyEmptyHelp')}</p>
           </div>
         ) : filteredActivities.length === 0 ? (
           <div className="bg-white dark:bg-[#0C0C0E] py-16 px-10 rounded-[32px] border border-zinc-200 dark:border-white/5 text-center shadow-sm">
             <p className="text-zinc-500 text-sm font-semibold">
-              No recent activity matches your selected filters. Try clearing them to see all.
-            </p>
+              {t('noMatchingActivity')}</p>
           </div>
         ) : (
           <motion.div 
@@ -441,7 +439,7 @@ export default function HistoryPage() {
                     </div>
                     <div className="flex items-center gap-1.5 text-[9px] text-zinc-400 font-black uppercase tracking-[0.1em]">
                       <Clock size={10} strokeWidth={3} />
-                      {activity.timestamp?.toDate ? activity.timestamp.toDate().toLocaleString() : new Date(activity.timestamp).toLocaleString()}
+                      {formatDateTime(activity.timestamp)}
                     </div>
                   </div>
                 </div>

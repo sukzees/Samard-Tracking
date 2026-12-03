@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowLeft, Plus, Trash2, Edit2, Check, Sparkles, Bookmark, TrendingUp, TrendingDown, X } from 'lucide-react';
+import { formatDate } from '@/lib/dates';
+import { ArrowLeft, Plus, Trash2, Edit2, Check, Bookmark, TrendingUp, TrendingDown, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useCallback } from 'react';
@@ -108,7 +109,7 @@ export default function CategoriesManager() {
 
       await setDoc(doc(db, 'categories', catId), payload, { merge: true });
       
-      toast.success(id ? t('categoryUpdated' as any) : t('categoryAdded' as any));
+      toast.success(id ? t('categoryUpdated') : t('categoryAdded'));
       setIsEditing(null);
       setIsAdding(false);
       fetchCategories();
@@ -124,7 +125,7 @@ export default function CategoriesManager() {
     try {
       setConfirmingDelete(null);
       await deleteDoc(doc(db, 'categories', id));
-      toast.success(t('categoryDeleted' as any));
+      toast.success(t('categoryDeleted'));
       fetchCategories();
     } catch (e) {
       toast.error(t('deleteFailed'));
@@ -145,10 +146,6 @@ export default function CategoriesManager() {
              </div>
              <div>
                <h1 className="text-xl font-black text-zinc-900 dark:text-white tracking-tight leading-none">{t('categories')}</h1>
-               <div className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest mt-1 flex items-center gap-1.5 label-sparkle">
-                 <Sparkles size={10} />
-                 Taxonomy engine
-               </div>
              </div>
           </div>
           <button onClick={() => { setIsAdding(true); setEditName(''); setEditNameLo(''); setEditType('Expense'); setIsEditing(null); }} className="w-10 h-10 bg-indigo-500 dark:bg-indigo-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20 hover:scale-105 active:scale-95 transition-all">
@@ -180,9 +177,8 @@ export default function CategoriesManager() {
                   </div>
                   <div>
                     <h2 className="text-xl font-black text-zinc-900 dark:text-white uppercase tracking-tight leading-none">
-                      {isAdding ? t('addCategory' as any) || "Add Category" : t('edit')}
+                      {isAdding ? t('addCategory') : t('edit')}
                     </h2>
-                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1">Classification Management</p>
                   </div>
                 </div>
                 
@@ -192,7 +188,7 @@ export default function CategoriesManager() {
                     <input 
                       value={editName} 
                       onChange={e => setEditName(e.target.value)} 
-                      placeholder="e.g. Marketing" 
+                      placeholder={t('categoryNameExample')}
                       className="w-full bg-zinc-50 dark:bg-black/20 border border-zinc-200 dark:border-white/10 rounded-[20px] px-5 py-4 text-sm font-bold focus:outline-none focus:ring-4 focus:ring-indigo-500/5 focus:border-indigo-500 transition-all" 
                     />
                   </div>
@@ -251,7 +247,7 @@ export default function CategoriesManager() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <div className="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
-            <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest animate-pulse">Mapping categories...</p>
+            <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest animate-pulse">{t('loadingCategories')}</p>
           </div>
         ) : categories.length === 0 && !isAdding ? (
           <motion.div 
@@ -264,11 +260,9 @@ export default function CategoriesManager() {
              </div>
              <div>
                <h3 className="text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight">{t('noCategories')}</h3>
-               <p className="text-xs text-zinc-500 font-medium mt-1">Organize your finances efficiently.</p>
              </div>
              <button onClick={() => { setIsAdding(true); setEditName(''); setEditType('Expense'); }} className="bg-indigo-500 hover:bg-indigo-400 text-white px-8 py-3.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-indigo-500/20 transition-all">
-               + Create Category
-             </button>
+               {t('addCategory')}</button>
           </motion.div>
         ) : (
           <motion.div 
@@ -319,21 +313,17 @@ export default function CategoriesManager() {
                         exit={{ opacity: 0, height: 0 }}
                         className="bg-rose-500/10 p-5 rounded-3xl border border-rose-500/20 text-center space-y-4"
                       >
-                         <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest">Delete this category?</p>
+                         <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest">{t('deleteConfirm')}</p>
                          <div className="flex gap-2">
-                           <button onClick={() => handleDelete(cat.id)} className="flex-1 py-2.5 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-500/20">YES, REMOVE</button>
-                           <button onClick={() => setConfirmingDelete(null)} className="flex-1 py-2.5 bg-white dark:bg-white/10 text-zinc-700 dark:text-white rounded-xl text-[10px] font-black uppercase tracking-widest">CANCEL</button>
+                           <button onClick={() => handleDelete(cat.id)} className="flex-1 py-2.5 bg-rose-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-500/20">{t('remove')}</button>
+                           <button onClick={() => setConfirmingDelete(null)} className="flex-1 py-2.5 bg-white dark:bg-white/10 text-zinc-700 dark:text-white rounded-xl text-[10px] font-black uppercase tracking-widest">{t('cancel')}</button>
                          </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
 
-                  <div className="flex justify-between items-center text-[9px] font-black text-zinc-400 uppercase tracking-widest opacity-60">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-1 h-1 rounded-full bg-zinc-300"></div>
-                      Taxonomy Block
-                    </div>
-                    {cat.createdAt?.toDate ? cat.createdAt.toDate().toLocaleDateString() : 'System'}
+                  <div className="flex justify-end items-center text-[9px] font-black text-zinc-400 uppercase tracking-widest opacity-60">
+                    {formatDate(cat.createdAt) || t('system')}
                   </div>
                 </div>
 

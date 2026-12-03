@@ -63,13 +63,13 @@ export default function SettingsPage() {
       const balanceValue = parseFloat(startingBalance) || 0;
       const success = await updateGroupStartingBalance(activeGroup.id, balanceValue, startingCurrency);
       if (success) {
-        toast.success(t('startingBalanceSaved' as any) || 'Starting balance saved!');
+        toast.success(t('startingBalanceSaved'));
       } else {
-        toast.error('Failed to save starting balance');
+        toast.error(t('saveFailed'));
       }
     } catch (err) {
       console.error(err);
-      toast.error('An error occurred');
+      toast.error(t('saveFailed'));
     } finally {
       setSavingBalance(false);
     }
@@ -120,7 +120,7 @@ export default function SettingsPage() {
         <motion.div variants={itemVariants} className="space-y-4">
           <div className="flex items-center gap-2 px-1">
              <div className="w-2 h-2 rounded-full bg-indigo-500"></div>
-             <h2 className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">Profile</h2>
+             <h2 className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">{t('profile')}</h2>
           </div>
           
           <div className="bg-white dark:bg-[#0C0C0E] rounded-[32px] border border-zinc-200 dark:border-white/5 overflow-hidden shadow-sm relative group p-6">
@@ -131,7 +131,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-6 relative z-10">
               {user?.photoURL ? (
                 <div className="relative">
-                  <img src={user.photoURL} alt="Profile" className="w-20 h-20 rounded-[28px] object-cover border border-zinc-200 dark:border-white/10" referrerPolicy="no-referrer" />
+                  <img src={user.photoURL} alt={t('profile')} className="w-20 h-20 rounded-[28px] object-cover border border-zinc-200 dark:border-white/10" referrerPolicy="no-referrer" />
                   <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full border-4 border-white dark:border-[#0C0C0E] flex items-center justify-center">
                     <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></div>
                   </div>
@@ -143,7 +143,7 @@ export default function SettingsPage() {
               )}
               
               <div className="flex-1 min-w-0">
-                <div className="text-xl font-black text-zinc-900 dark:text-white tracking-tight line-clamp-1">{user?.displayName || 'User'}</div>
+                <div className="text-xl font-black text-zinc-900 dark:text-white tracking-tight line-clamp-1">{user?.displayName || t('unknownUser')}</div>
                 <div className="text-sm font-bold text-zinc-400 dark:text-zinc-500 flex items-center gap-1.5 mt-1 truncate">
                   <Mail size={14} strokeWidth={2.5} />
                   {user?.email}
@@ -177,18 +177,18 @@ export default function SettingsPage() {
           <motion.div variants={itemVariants} className="space-y-4">
             <div className="flex items-center gap-2 px-1">
                <div className="w-2 h-2 rounded-full bg-cyan-500"></div>
-               <h2 className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">{t('startingBalance') || 'Starting Balance'}</h2>
+               <h2 className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">{t('startingBalance')}</h2>
             </div>
             
             <div className="bg-white dark:bg-[#0C0C0E] rounded-[32px] border border-zinc-200 dark:border-white/5 overflow-hidden shadow-sm p-6 space-y-4 relative">
               <div className="absolute top-0 left-0 right-0 h-1 bg-cyan-500"></div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed font-semibold">
-                Set an initial balance for the active workspace (<span className="text-zinc-700 dark:text-zinc-200 font-bold">{activeGroup.name}</span>). This starting balance amount will be calculated into your total profit and income on the main dashboard.
+                {t('startingBalanceHelp').replace('{workspace}', () => activeGroup.name)}
               </p>
               
               <div className="flex gap-4 items-end">
                 <div className="flex-1">
-                  <label className="text-[10px] uppercase font-bold text-zinc-400 mb-1 block">Starting Balance Amount</label>
+                  <label className="text-[10px] uppercase font-bold text-zinc-400 mb-1 block">{t('amount')}</label>
                   <input
                     type="number"
                     value={startingBalance}
@@ -198,7 +198,7 @@ export default function SettingsPage() {
                   />
                 </div>
                 <div className="w-[124px] relative z-25">
-                  <label className="text-[10px] uppercase font-bold text-zinc-400 mb-1 block">Currency</label>
+                  <label className="text-[10px] uppercase font-bold text-zinc-400 mb-1 block">{t('currency')}</label>
                   <Dropdown
                     value={startingCurrency}
                     onChange={(val) => setStartingCurrency(val as Currency)}
@@ -227,7 +227,7 @@ export default function SettingsPage() {
         <motion.div variants={itemVariants} className="space-y-4">
           <div className="flex items-center gap-2 px-1">
              <div className="w-2 h-2 rounded-full bg-amber-500"></div>
-             <h2 className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">Preferences</h2>
+             <h2 className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">{t('preferences')}</h2>
           </div>
           
           <div className="bg-white dark:bg-[#0C0C0E] rounded-[32px] border border-zinc-200 dark:border-white/5 shadow-sm">
@@ -240,7 +240,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <div className="font-black text-[15px] text-zinc-900 dark:text-white tracking-tight uppercase">{t('appearance')}</div>
-                    <div className="text-[11px] text-zinc-400 font-bold uppercase tracking-widest mt-0.5">{theme === 'dark' ? 'Modern Dark' : 'Clean Light'}</div>
+                    <div className="text-[11px] text-zinc-400 font-bold uppercase tracking-widest mt-0.5">{theme === 'dark' ? t('dark') : t('light')}</div>
                   </div>
                 </div>
               </div>
@@ -248,8 +248,8 @@ export default function SettingsPage() {
               {mounted && (
                 <div className="grid grid-cols-2 gap-4">
                    {[
-                     { mode: 'light', icon: Sun, label: 'Modern Light' },
-                     { mode: 'dark', icon: Moon, label: 'Elegant Dark' }
+                     { mode: 'light', icon: Sun, label: t('light') },
+                     { mode: 'dark', icon: Moon, label: t('dark') }
                    ].map((item) => (
                      <button 
                       key={item.mode}

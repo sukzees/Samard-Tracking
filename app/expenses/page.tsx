@@ -1,5 +1,8 @@
 'use client';
 
+import FilterMenu from '@/components/FilterMenu';
+import { formatDate, formatDateTime, parseDateInput } from '@/lib/dates';
+import DateInput from '@/components/DateInput';
 import { ArrowLeft, ReceiptText, Plus, Search, Trash2, Edit2, Eye, ArrowUpDown, Check, CheckSquare, LayoutGrid, List, History, Sparkles, Filter, Download } from 'lucide-react';
 import { getDownloadUrl } from '@/lib/utils';
 import Link from 'next/link';
@@ -282,7 +285,7 @@ export default function ExpensesList() {
               type="text" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={(t('searchExpenses' as any) || "Search expenses...") as string} 
+              placeholder={t('searchExpenses')}
               className="w-full bg-white dark:bg-[#141417] border border-zinc-200 dark:border-white/5 rounded-[20px] py-4 pl-12 pr-4 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-sm"
             />
           </div>
@@ -300,65 +303,60 @@ export default function ExpensesList() {
             
             <div className="relative">
               <button 
+                aria-label={t('sort')}
+                aria-expanded={showSortMenu}
                 onClick={() => setShowSortMenu(!showSortMenu)}
                 className="px-6 py-4 h-14 bg-white dark:bg-[#141417] border border-zinc-200 dark:border-white/5 rounded-[20px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all flex items-center justify-center gap-3 text-sm font-black uppercase tracking-tighter shadow-sm"
               >
                 <Filter size={18} />
-                <span className="hidden sm:inline">{(t('sort' as any) || "Sort") as string}</span>
+                <span className="hidden sm:inline">{t('sort')}</span>
               </button>
 
               {showSortMenu && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setShowSortMenu(false)}></div>
-                  <motion.div 
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    className="absolute right-0 top-[calc(100%+12px)] w-60 max-h-[70vh] overflow-y-auto bg-white dark:bg-[#1C1C21] border border-zinc-200 dark:border-white/10 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] z-50 py-2"
+                <FilterMenu onClose={() => setShowSortMenu(false)}>
+                  <div className="px-4 py-2 text-[10px] font-black text-zinc-400 uppercase tracking-widest border-b border-zinc-100 dark:border-white/5 mb-2">{t('sortBy')}</div>
+                  <SortOption label={t('date')} field="date" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('date')} />
+                  <SortOption label={t('amount')} field="amount" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('amount')} />
+                  <SortOption label={t('description')} field="name" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('name')} />
+
+                  <div className="px-4 py-2 text-[10px] font-black text-zinc-400 uppercase tracking-widest border-t border-b border-zinc-100 dark:border-white/5 mt-2 mb-2">{t('filterByCategory')}</div>
+                  <button
+                    onClick={() => { setCategoryFilter(''); setShowSortMenu(false); }}
+                    className={`w-full text-left px-4 py-2 text-xs flex justify-between hover:bg-zinc-200 dark:hover:bg-white/5 ${!categoryFilter ? 'text-indigo-400 font-medium' : 'text-zinc-600 dark:text-zinc-400'}`}
                   >
-                    <div className="px-4 py-2 text-[10px] font-black text-zinc-400 uppercase tracking-widest border-b border-zinc-100 dark:border-white/5 mb-2">{t('sort' as any) || "Sort by"}</div>
-                    <SortOption label={t('date')} field="date" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('date')} />
-                    <SortOption label={t('amount')} field="amount" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('amount')} />
-                    <SortOption label={t('description')} field="name" currentSortBy={sortBy} currentOrder={sortOrder} onClick={() => handleSort('name')} />
-
-                    <div className="px-4 py-2 text-[10px] font-black text-zinc-400 uppercase tracking-widest border-t border-b border-zinc-100 dark:border-white/5 mt-2 mb-2">{t('filterByCategory')}</div>
+                    {t('allCategories')}
+                    {!categoryFilter && <Check size={12} />}
+                  </button>
+                  {uniqueCategories.map(cat => (
                     <button 
-                      onClick={() => { setCategoryFilter(''); setShowSortMenu(false); }}
-                      className={`w-full text-left px-4 py-2 text-xs flex justify-between hover:bg-zinc-200 dark:hover:bg-white/5 ${!categoryFilter ? 'text-indigo-400 font-medium' : 'text-zinc-600 dark:text-zinc-400'}`}
+                      key={cat}
+                      onClick={() => { setCategoryFilter(cat); setShowSortMenu(false); }}
+                      className={`w-full text-left px-4 py-2 text-xs flex justify-between hover:bg-zinc-200 dark:hover:bg-white/5 ${categoryFilter === cat ? 'text-indigo-400 font-medium' : 'text-zinc-600 dark:text-zinc-400'}`}
                     >
-                      {t('allCategories' as any) || 'All Categories'}
-                      {!categoryFilter && <Check size={12} />}
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{cat}</span>
+                      {categoryFilter === cat && <Check size={12} className="shrink-0" />}
                     </button>
-                    {uniqueCategories.map(cat => (
-                      <button 
-                        key={cat}
-                        onClick={() => { setCategoryFilter(cat); setShowSortMenu(false); }}
-                        className={`w-full text-left px-4 py-2 text-xs flex justify-between hover:bg-zinc-200 dark:hover:bg-white/5 ${categoryFilter === cat ? 'text-indigo-400 font-medium' : 'text-zinc-600 dark:text-zinc-400'}`}
-                      >
-                        {cat}
-                        {categoryFilter === cat && <Check size={12} />}
-                      </button>
-                    ))}
+                  ))}
 
-                    <div className="px-4 py-2 text-[10px] font-black text-zinc-400 uppercase tracking-widest border-t border-b border-zinc-100 dark:border-white/5 mt-2 mb-2">{t('filterByCurrency')}</div>
+                  <div className="px-4 py-2 text-[10px] font-black text-zinc-400 uppercase tracking-widest border-t border-b border-zinc-100 dark:border-white/5 mt-2 mb-2">{t('filterByCurrency')}</div>
+                  <button
+                    onClick={() => { setCurrencyFilter(''); setShowSortMenu(false); }}
+                    className={`w-full text-left px-4 py-2 text-xs flex justify-between hover:bg-zinc-200 dark:hover:bg-white/5 ${!currencyFilter ? 'text-indigo-400 font-medium' : 'text-zinc-600 dark:text-zinc-400'}`}
+                  >
+                    {t('allCurrencies')}
+                    {!currencyFilter && <Check size={12} />}
+                  </button>
+                  {uniqueCurrencies.map(curr => (
                     <button 
-                      onClick={() => { setCurrencyFilter(''); setShowSortMenu(false); }}
-                      className={`w-full text-left px-4 py-2 text-xs flex justify-between hover:bg-zinc-200 dark:hover:bg-white/5 ${!currencyFilter ? 'text-indigo-400 font-medium' : 'text-zinc-600 dark:text-zinc-400'}`}
+                      key={curr}
+                      onClick={() => { setCurrencyFilter(curr); setShowSortMenu(false); }}
+                      className={`w-full text-left px-4 py-2 text-xs flex justify-between hover:bg-zinc-200 dark:hover:bg-white/5 ${currencyFilter === curr ? 'text-indigo-400 font-medium' : 'text-zinc-600 dark:text-zinc-400'}`}
                     >
-                      {t('allCurrencies')}
-                      {!currencyFilter && <Check size={12} />}
+                      {curr}
+                      {currencyFilter === curr && <Check size={12} />}
                     </button>
-                    {uniqueCurrencies.map(curr => (
-                      <button 
-                        key={curr}
-                        onClick={() => { setCurrencyFilter(curr); setShowSortMenu(false); }}
-                        className={`w-full text-left px-4 py-2 text-xs flex justify-between hover:bg-zinc-200 dark:hover:bg-white/5 ${currencyFilter === curr ? 'text-indigo-400 font-medium' : 'text-zinc-600 dark:text-zinc-400'}`}
-                      >
-                        {curr}
-                        {currencyFilter === curr && <Check size={12} />}
-                      </button>
-                    ))}
-                  </motion.div>
-                </>
+                  ))}
+                </FilterMenu>
               )}
             </div>
 
@@ -374,7 +372,7 @@ export default function ExpensesList() {
         {loading ? (
            <div className="flex flex-col items-center justify-center py-24 gap-4">
              <div className="w-10 h-10 border-4 border-rose-500/20 border-t-rose-500 rounded-full animate-spin"></div>
-             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest animate-pulse">Loading Expenses...</p>
+             <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest animate-pulse">{t('loadingExpenses')}</p>
            </div>
         ) : (
           <motion.div 
@@ -454,7 +452,7 @@ export default function ExpensesList() {
       {/* Floating Bulk Action Bar */}
       {isSelectionMode && selectedExpenses.length > 0 && (
         <div className="fixed bottom-24 left-1/2 -translate-x-1/2 bg-white dark:bg-[#1C1C21] border border-zinc-200 dark:border-white/10 rounded-full px-4 py-3 shadow-2xl z-50 flex items-center gap-3 w-max">
-          <span className="text-sm font-bold text-zinc-900 dark:text-white px-2.5 whitespace-nowrap">{selectedExpenses.length} {(t('selected' as any) || "selected")}</span>
+          <span className="text-sm font-bold text-zinc-900 dark:text-white px-2.5 whitespace-nowrap">{selectedExpenses.length} {(t('selected'))}</span>
           <button 
             onClick={handleBulkDelete} 
             disabled={isBulkActionLoading} 
@@ -557,16 +555,16 @@ function ExpenseDetails({ id, onClose, onEdit }: { id: string, onClose: () => vo
 
               {expense.paymentMethod && (
                 <div>
-                  <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('paymentMethod') || 'Payment Method'}</p>
+                  <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('paymentMethod')}</p>
                   <p className="text-sm font-semibold text-zinc-900 dark:text-white">
-                    {expense.paymentMethod === 'cash' ? (t('cash') || 'Cash') : (t('bankTransfer') || 'Bank Transfer')}
+                    {expense.paymentMethod === 'cash' ? (t('cash')) : (t('bankTransfer'))}
                   </p>
                 </div>
               )}
 
               {expense.notes && (
                 <div>
-                  <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('notes') || 'Notes'}</p>
+                  <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('notes')}</p>
                   <p className="text-sm font-semibold text-zinc-900 dark:text-white leading-relaxed whitespace-pre-wrap">{expense.notes}</p>
                 </div>
               )}
@@ -574,13 +572,13 @@ function ExpenseDetails({ id, onClose, onEdit }: { id: string, onClose: () => vo
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('date')}</p>
-                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">{expense.date}</p>
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">{formatDate(expense.date)}</p>
                 </div>
                 {expense.updatedAt && (
                   <div className="text-right pl-4">
                     <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('modifiedDate')}</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-white">
-                      {expense.updatedAt?.toDate ? expense.updatedAt.toDate().toLocaleString() : new Date(expense.updatedAt).toLocaleString()}
+                      {formatDateTime(expense.updatedAt)}
                     </p>
                   </div>
                 )}
@@ -589,7 +587,7 @@ function ExpenseDetails({ id, onClose, onEdit }: { id: string, onClose: () => vo
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-1">{t('createdBy')}</p>
-                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">{expense.createdBy || 'User'}</p>
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-white">{expense.createdBy || t('unknownUser')}</p>
                 </div>
                 {expense.editedBy && (
                   <div className="text-right pl-4">
@@ -651,13 +649,13 @@ function ExpenseDetails({ id, onClose, onEdit }: { id: string, onClose: () => vo
 function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSave: () => void, onCancel: () => void }) {
   const { user } = useAuth();
   const { activeGroupId } = useGroup();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { currency: globalCurrency } = useCurrency();
   
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(formatDate(new Date()));
   const [currency, setCurrency] = useState(globalCurrency);
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'bankTransfer'>('cash');
   const [notes, setNotes] = useState('');
@@ -698,7 +696,7 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
             setName(data.name || '');
             setAmount(data.amount?.toString() || '');
             setCategory(data.category || '');
-            setDate(data.date || new Date().toISOString().split('T')[0]);
+            setDate(formatDate(data.date) || formatDate(new Date()));
             if (data.currency) setCurrency(data.currency);
             if (data.paymentMethod) setPaymentMethod(data.paymentMethod);
             setNotes(data.notes || '');
@@ -716,6 +714,11 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
 
   const handleSave = async () => {
     if (!user || !name || !amount) return;
+    const storedDate = date.trim() ? parseDateInput(date) : '';
+    if (storedDate === null) {
+      toast.error(t('invalidDateFormat'));
+      return;
+    }
     setIsSubmitting(true);
     
     try {
@@ -733,7 +736,7 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
         name,
         amount: parseFloat(amount),
         category,
-        date,
+        date: storedDate,
         currency,
         paymentMethod,
         notes,
@@ -762,7 +765,7 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
         newValue: payload
       });
 
-      toast.success(editId ? t('expenseUpdated' as any) : t('expenseSaved'));
+      toast.success(editId ? t('expenseUpdated') : t('expenseSaved'));
       onSave();
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, 'expenses');
@@ -787,7 +790,7 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
           <ArrowLeft size={24} />
         </button>
         <h1 className="text-[16px] font-bold text-zinc-900 dark:text-white tracking-tight">
-          {editId ? t('editExpense' as any) : t('addExpense')}
+          {editId ? t('editExpense') : t('addExpense')}
         </h1>
         <div className="w-8"></div>
       </header>
@@ -840,9 +843,9 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
               options={
                 customCategories.length === 0
                   ? []
-                  : customCategories.map((cat) => ({ label: cat.name, value: cat.name }))
+                  : customCategories.map((cat) => ({ label: language === 'lo' && cat.nameLo ? cat.nameLo : cat.name, value: cat.name }))
               }
-              placeholder={t('selectCategory' as any) || 'Select Category'}
+              placeholder={t('selectCategory')}
               buttonClassName="w-full bg-black/5 dark:bg-black/20 border-zinc-300 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-zinc-900 dark:text-white focus:ring-indigo-500 font-normal"
             />
           </div>
@@ -853,8 +856,8 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
               value={paymentMethod}
               onChange={(val) => setPaymentMethod(val as any)}
               options={[
-                { label: t('cash') || 'Cash', value: 'cash' },
-                { label: t('bankTransfer') || 'Bank Transfer', value: 'bankTransfer' },
+                { label: t('cash'), value: 'cash' },
+                { label: t('bankTransfer'), value: 'bankTransfer' },
               ]}
               buttonClassName="w-full bg-black/5 dark:bg-black/20 border-zinc-300 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-zinc-900 dark:text-white focus:ring-indigo-500 font-normal"
             />
@@ -862,12 +865,7 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
 
           <div>
             <label className="text-[11px] text-zinc-500 font-bold uppercase tracking-wider mb-1 block">{t('date')}</label>
-            <input 
-              type="date" 
-              value={date} 
-              onChange={e => setDate(e.target.value)}
-              className="w-full bg-black/5 dark:bg-black/20 border border-zinc-300 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500 transition-colors"
-            />
+            <DateInput value={date} onChange={setDate} />
           </div>
 
           <div>
@@ -876,7 +874,7 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
               value={notes} 
               onChange={e => setNotes(e.target.value)}
               className="w-full bg-black/5 dark:bg-black/20 border border-zinc-300 dark:border-white/10 rounded-xl px-3 py-2 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500 transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
-              placeholder={t('notesPlaceholder') || 'Add details...'}
+              placeholder={t('notesPlaceholder')}
               rows={3}
             />
           </div>
@@ -889,7 +887,7 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
           disabled={isSubmitting || !name || !amount}
           className="w-full bg-indigo-600 hover:bg-indigo-500 disabled:bg-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl transition-colors tracking-wide"
         >
-          {isSubmitting ? t('saving') : (editId ? t('save' as any) : t('saveExpense'))}
+          {isSubmitting ? t('saving') : (editId ? t('save') : t('saveExpense'))}
         </button>
       </div>
     </main>
@@ -897,6 +895,7 @@ function ExpenseForm({ editId, onSave, onCancel }: { editId: string | null, onSa
 }
 
 function ExpenseRow({ id, name, amount, date, onView, onEdit, onDelete, isSelectionMode, isSelected, onToggle, viewMode }: { id: string, name: string, amount: string, date: string, onView: () => void, onEdit: () => void, onDelete: () => void, isSelectionMode?: boolean, isSelected?: boolean, onToggle?: () => void, viewMode?: 'list' | 'grid' }) {
+  const { t } = useLanguage();
   if (viewMode === 'grid') {
     return (
       <div className={`p-4 rounded-3xl transition-all relative group overflow-hidden border ${isSelected ? 'bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30' : 'bg-white dark:bg-[#141417] border-zinc-200 dark:border-white/5 hover:border-indigo-300 dark:hover:border-indigo-500/30'}`}>
@@ -919,7 +918,7 @@ function ExpenseRow({ id, name, amount, date, onView, onEdit, onDelete, isSelect
           </div>
           <div>
             <div className="font-bold text-sm text-zinc-900 dark:text-white leading-tight truncate">{name}</div>
-            <div className="text-[11px] text-zinc-500 mt-1">{date}</div>
+            <div className="text-[11px] text-zinc-500 mt-1">{formatDate(date)}</div>
           </div>
           <div className="text-lg font-black text-rose-500 tracking-tight">
             {amount}
@@ -968,7 +967,7 @@ function ExpenseRow({ id, name, amount, date, onView, onEdit, onDelete, isSelect
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-[13px] text-zinc-900 dark:text-white leading-tight truncate">{name}</div>
-          <div className="text-[11px] text-zinc-500 mt-0.5">{date}</div>
+          <div className="text-[11px] text-zinc-500 mt-0.5">{formatDate(date)}</div>
         </div>
         <div className="flex items-center gap-2">
           <div className={`font-bold text-[13px] text-rose-500 leading-tight whitespace-nowrap transition-transform ${!isSelectionMode ? 'group-hover:-translate-x-20' : ''}`}>
@@ -987,28 +986,28 @@ function ExpenseRow({ id, name, amount, date, onView, onEdit, onDelete, isSelect
           <button 
             onClick={onView}
             className="h-full px-4 bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-400 flex items-center justify-center hover:bg-zinc-200 dark:hover:bg-white/20"
-            title="View"
+            title={t('view')}
           >
             <Eye size={16} />
           </button>
           <button 
             onClick={onEdit}
             className="h-full px-4 bg-indigo-500 text-white flex items-center justify-center hover:bg-indigo-600"
-            title="Edit"
+            title={t('edit')}
           >
             <Edit2 size={16} />
           </button>
           <Link 
             href={`/history?type=expense&id=${id}`}
             className="h-full px-4 bg-indigo-500 text-white flex items-center justify-center hover:bg-indigo-600"
-            title="History"
+            title={t('history')}
           >
             <History size={16} />
           </Link>
           <button 
             onClick={onDelete}
             className="h-full px-4 bg-rose-500 text-white flex items-center justify-center hover:bg-rose-600"
-            title="Delete"
+            title={t('delete')}
           >
             <Trash2 size={16} />
           </button>

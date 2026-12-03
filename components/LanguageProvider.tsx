@@ -30,6 +30,7 @@ export default function LanguageProvider({ children }: { children: React.ReactNo
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = language;
     document.body.classList.toggle('lo', language === 'lo');
   }, [language]);
 
