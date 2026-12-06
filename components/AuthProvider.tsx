@@ -37,12 +37,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<AuthContextType['error']>(null);
 
   useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setError('network-failed');
+      setLoading(false);
+    }, 12000);
     const unsubscribe = onAuthStateChanged(auth, (user) => {
+      window.clearTimeout(timeout);
       setUser(user);
+      setError(null);
+      setLoading(false);
+    }, (authError) => {
+      window.clearTimeout(timeout);
+      console.error('Firebase authentication initialization failed', authError);
+      setError('network-failed');
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      window.clearTimeout(timeout);
+      unsubscribe();
+    };
   }, []);
 
   const signIn = async () => {

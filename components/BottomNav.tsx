@@ -1,6 +1,6 @@
 'use client';
 
-import { Home, FileText, Plus, ReceiptText, Wallet, Users, FilePlus, X, BarChart3, History, Settings, Sparkles } from 'lucide-react';
+import { Home, FileText, Plus, ReceiptText, Wallet, Users, FilePlus, X, BarChart3, History, Settings, Sparkles, Bot } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -37,6 +37,15 @@ export default function BottomNav() {
       </AnimatePresence>
       
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-[70] px-4 pb-4 md:pb-6">
+        {pathname !== '/assistant' && !showMenu && (
+          <Link
+            href="/assistant"
+            aria-label="AI Assistant"
+            className="absolute right-4 bottom-[calc(100%+14px)] flex h-14 w-14 items-center justify-center gap-1 rounded-full bg-indigo-600 text-white shadow-xl shadow-indigo-600/30 transition-transform hover:scale-105 active:scale-95"
+          >
+            <Bot size={23} />
+          </Link>
+        )}
         <div className="relative">
           {/* Main Nav Bar */}
           <motion.div 

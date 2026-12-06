@@ -1,6 +1,15 @@
 {
+  "functions": { "source": "functions" },
   "hosting": {
-    "source": ".",
+    "public": "out",
+    "cleanUrls": true,
+    "headers": [{
+      "source": "**",
+      "headers": [{
+        "key": "Cross-Origin-Opener-Policy",
+        "value": "same-origin-allow-popups"
+      }]
+    }],
     "ignore": [
       "firebase.json",
       "**/.*",

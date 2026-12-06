@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, User, Mail, Moon, Sun, Monitor, LogOut, RefreshCw, ChevronRight, ShieldCheck, Sparkles, Globe, Wallet } from 'lucide-react';
+import { ArrowLeft, User, Mail, Moon, Sun, Monitor, LogOut, RefreshCw, ChevronRight, ShieldCheck, Sparkles, Globe, Wallet, Bot } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme } from 'next-themes';
@@ -13,6 +13,9 @@ import { toast } from 'react-hot-toast';
 import { Language } from '@/lib/translations';
 import { motion } from 'motion/react';
 import Dropdown from '@/components/Dropdown';
+import { httpsCallable } from 'firebase/functions';
+import { functions } from '@/lib/firebase';
+import { safeStorage } from '@/lib/storage';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -43,6 +46,10 @@ export default function SettingsPage() {
   const { language, setLanguage, t } = useLanguage();
   const { currency, setCurrency, rates, setRates } = useCurrency();
   const [mounted, setMounted] = useState(false);
+  const [aiModel, setAiModel] = useState('gemini-3.5-flash-lite');
+  const [geminiApiKey, setGeminiApiKey] = useState('');
+  const [telegramLink, setTelegramLink] = useState('');
+  const [connectingTelegram, setConnectingTelegram] = useState(false);
 
   const { activeGroup, updateGroupStartingBalance } = useGroup();
   const [startingBalance, setStartingBalance] = useState('');
@@ -77,7 +84,23 @@ export default function SettingsPage() {
 
   useEffect(() => {
     setMounted(true);
+    setAiModel(safeStorage.getItem('aiModel') || 'gemini-3.5-flash-lite');
+    setGeminiApiKey(safeStorage.getItem('geminiApiKey') || '');
   }, []);
+
+  const connectTelegram = async () => {
+    setConnectingTelegram(true);
+    try {
+      const createLink = httpsCallable<{ groupId: string | null }, { url: string }>(functions, 'createTelegramLink');
+      const result = await createLink({ groupId: activeGroup?.id || null });
+      setTelegramLink(result.data.url);
+    } catch (error) {
+      console.error(error);
+      toast.error(language === 'lo' ? 'ສ້າງລິ້ງ Telegram ບໍ່ສຳເລັດ' : 'Could not create Telegram link');
+    } finally {
+      setConnectingTelegram(false);
+    }
+  };
 
   const handleRateChange = (targetCurr: Currency, value: string) => {
     const numValue = parseFloat(value);
@@ -158,6 +181,29 @@ export default function SettingsPage() {
               <LogOut size={16} strokeWidth={2.5} />
               {t('signOut')}
             </button>
+          </div>
+        </motion.div>
+
+        {/* Workspaces Section */}
+        <motion.div variants={itemVariants} className="space-y-4">
+          <div className="flex items-center gap-2 px-1"><div className="w-2 h-2 rounded-full bg-violet-500" /><h2 className="text-[11px] font-black text-zinc-400 uppercase tracking-[0.2em]">AI Assistant</h2></div>
+          <div className="bg-white dark:bg-[#0C0C0E] rounded-[32px] border border-zinc-200 dark:border-white/5 p-6 space-y-4">
+            <Link href="/assistant" className="flex items-center gap-3 text-indigo-600 dark:text-indigo-400 font-bold"><Bot size={20} />{language === 'lo' ? 'ເປີດແຊັດ AI' : 'Open AI chat'}<ChevronRight size={18} className="ml-auto" /></Link>
+            <label className="block text-sm text-zinc-600 dark:text-zinc-300">{language === 'lo' ? 'ແບບຈຳລອງ AI' : 'AI model'}</label>
+            <select value={aiModel} onChange={e => { setAiModel(e.target.value); safeStorage.setItem('aiModel', e.target.value); }} className="w-full rounded-xl p-3 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white">
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+            </select>
+            <p className="text-xs text-zinc-500">{language === 'lo' ? 'ຖ້າ model ທີ່ເລືອກຕອບ 503, ແຊັດຈະລອງຄືນ ແລະໃຊ້ model ສຳຮອງ. ຄ່າໃຊ້ຈ່າຍ API ອາດຕ່າງກັນ.' : 'On a 503 error, chat retries and uses the backup model. API pricing may differ.'}</p>
+            <label htmlFor="geminiApiKey" className="block text-sm text-zinc-600 dark:text-zinc-300">Gemini API key</label>
+            <input id="geminiApiKey" type="password" value={geminiApiKey} onChange={e => setGeminiApiKey(e.target.value)} autoComplete="off" placeholder="AIza..." className="w-full rounded-xl p-3 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white" />
+            <button onClick={() => { safeStorage.setItem('geminiApiKey', geminiApiKey.trim()); toast.success(language === 'lo' ? 'ບັນທຶກແລ້ວ' : 'Saved'); }} className="w-full rounded-xl bg-zinc-800 dark:bg-zinc-700 p-3 text-white font-bold">{language === 'lo' ? 'ບັນທຶກ API key' : 'Save API key'}</button>
+            {geminiApiKey && <button onClick={() => { safeStorage.removeItem('geminiApiKey'); setGeminiApiKey(''); }} className="text-xs text-rose-500 underline">{language === 'lo' ? 'ລົບ API key ຈາກ browser' : 'Remove API key from this browser'}</button>}
+            <p className="text-xs text-zinc-500">{language === 'lo' ? 'key ຈະຖືກເກັບໃນ browser ນີ້ ແລະສົ່ງໄປ Gemini ໂດຍກົງ.' : 'The key stays in this browser and is sent directly to Gemini.'}</p>
+            <p className="text-xs text-zinc-500">{language === 'lo' ? 'ເຊື່ອມ Telegram ເພື່ອສົ່ງຄຳສັ່ງໃຫ້ bot ບັນທຶກລາຍຮັບ ແລະລາຍຈ່າຍອັດຕະໂນມັດ.' : 'Connect Telegram to record income and expenses automatically from bot messages.'}</p>
+            <button onClick={connectTelegram} disabled={!user || connectingTelegram || process.env.NEXT_PUBLIC_TELEGRAM_ENABLED !== 'true'} className="w-full rounded-xl bg-indigo-600 p-3 text-white font-bold disabled:opacity-50">{connectingTelegram ? '...' : (language === 'lo' ? 'ສ້າງລິ້ງເຊື່ອມ Telegram' : 'Create Telegram connection link')}</button>
+            {process.env.NEXT_PUBLIC_TELEGRAM_ENABLED !== 'true' && <p className="text-xs text-amber-600">{language === 'lo' ? 'Telegram ຕ້ອງໃຊ້ Firebase Blaze plan ແລະ bot backend.' : 'Telegram requires Firebase Blaze plan and the bot backend.'}</p>}
+            {telegramLink && <a href={telegramLink} target="_blank" rel="noopener noreferrer" className="block break-all text-sm text-indigo-500 underline">{telegramLink}</a>}
           </div>
         </motion.div>
 
