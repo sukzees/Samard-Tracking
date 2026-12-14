@@ -1,10 +1,12 @@
 'use client';
 
+import { useRecordFilters } from '@/components/RecordFilters';
+
 import { formatDate, formatDateTime } from '@/lib/dates';
 import { ArrowLeft, History, Clock, FileText, ReceiptText, Wallet, User, Plus, Edit2, Trash2, ShieldAlert, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo } from 'react';
-import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import { useAuth } from '@/components/AuthProvider';
 import { useGroup } from '@/components/GroupProvider';
@@ -63,6 +65,8 @@ export default function HistoryPage() {
     });
   }, [activities, selectedUser, selectedType, selectedAction]);
 
+  const records = useRecordFilters(filteredActivities, row => row.timestamp, JSON.stringify([activeGroupId, selectedUser, selectedType, selectedAction]));
+
   useEffect(() => {
     if (user) {
       const params = new URLSearchParams(window.location.search);
@@ -77,8 +81,7 @@ export default function HistoryPage() {
       let q = query(
         collection(db, 'activities'),
         where('groupId', '==', activeGroupId || user?.uid),
-        orderBy('timestamp', 'desc'),
-        limit(50)
+        orderBy('timestamp', 'desc')
       );
 
       if (type && id) {
@@ -87,16 +90,14 @@ export default function HistoryPage() {
           where('groupId', '==', activeGroupId || user?.uid),
           where('entityType', '==', type),
           where('entityId', '==', id),
-          orderBy('timestamp', 'desc'),
-          limit(50)
+          orderBy('timestamp', 'desc')
         );
       } else if (type) {
         q = query(
           collection(db, 'activities'),
           where('groupId', '==', activeGroupId || user?.uid),
           where('entityType', '==', type),
-          orderBy('timestamp', 'desc'),
-          limit(50)
+          orderBy('timestamp', 'desc')
         );
       }
 
@@ -380,6 +381,7 @@ export default function HistoryPage() {
           </div>
         )}
 
+        {records.filters}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-4">
              <div className="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
@@ -394,7 +396,7 @@ export default function HistoryPage() {
             <p className="text-zinc-500 text-sm max-w-xs mx-auto font-medium">
               {t('historyEmptyHelp')}</p>
           </div>
-        ) : filteredActivities.length === 0 ? (
+        ) : records.count === 0 ? (
           <div className="bg-white dark:bg-[#0C0C0E] py-16 px-10 rounded-[32px] border border-zinc-200 dark:border-white/5 text-center shadow-sm">
             <p className="text-zinc-500 text-sm font-semibold">
               {t('noMatchingActivity')}</p>
@@ -406,7 +408,7 @@ export default function HistoryPage() {
             animate="visible"
             className="space-y-4"
           >
-            {filteredActivities.map((activity) => (
+            {records.rows.map((activity) => (
               <motion.div 
                 key={activity.id} 
                 variants={itemVariants}
@@ -452,6 +454,7 @@ export default function HistoryPage() {
           </motion.div>
         )}
       </div>
+      {!loading && records.pagination}
       <BottomNav />
     </main>
   );

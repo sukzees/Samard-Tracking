@@ -35,7 +35,7 @@ export default function AssistantPage() {
     try {
       const key = safeStorage.getItem('geminiApiKey');
       if (!key) throw new Error('Gemini API key is missing');
-      const response = await askAssistant(text, key, safeStorage.getItem('aiModel') || 'gemini-3.5-flash-lite');
+      const response = await askAssistant(text, key, safeStorage.getItem('aiModel') || 'gemini-3.5-flash-lite', messages.filter(turn => turn.text.trim()));
       setMessages(prev => [...prev, { role: 'assistant', text: response.reply, entry: response.entry || undefined }]);
     } catch (error) {
       console.error(error);

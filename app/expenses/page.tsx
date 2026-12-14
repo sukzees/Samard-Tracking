@@ -1,5 +1,7 @@
 'use client';
 
+import { useRecordFilters } from '@/components/RecordFilters';
+
 import FilterMenu from '@/components/FilterMenu';
 import { formatDate, formatDateTime, parseDateInput } from '@/lib/dates';
 import DateInput from '@/components/DateInput';
@@ -211,6 +213,8 @@ export default function ExpensesList() {
     return sortOrder === 'asc' ? comparison : -comparison;
   });
 
+  const records = useRecordFilters(filteredExpenses, row => row.date, JSON.stringify([activeGroupId, searchQuery, categoryFilter, currencyFilter, sortBy, sortOrder]));
+
   const handleDelete = async () => {
     if (!expenseToDelete) return;
     setDeleting(true);
@@ -369,6 +373,7 @@ export default function ExpensesList() {
           </div>
         </div>
 
+        {records.filters}
         {loading ? (
            <div className="flex flex-col items-center justify-center py-24 gap-4">
              <div className="w-10 h-10 border-4 border-rose-500/20 border-t-rose-500 rounded-full animate-spin"></div>
@@ -384,7 +389,7 @@ export default function ExpensesList() {
               : "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6"
             }
           >
-            {filteredExpenses.length === 0 ? (
+            {records.count === 0 ? (
                <div className="text-center py-24 flex flex-col items-center justify-center gap-4">
                  <div className="w-16 h-16 rounded-full bg-zinc-100 dark:bg-white/5 flex items-center justify-center text-rose-300 dark:text-rose-700">
                     <ReceiptText size={32} />
@@ -392,7 +397,7 @@ export default function ExpensesList() {
                  <div className="text-zinc-400 text-sm font-black uppercase tracking-widest opacity-50">{t('noExpenses')}</div>
                </div>
             ) : (
-              filteredExpenses.map((exp) => (
+              records.rows.map((exp) => (
                 <motion.div key={exp.id} variants={itemVariants}>
                   <ExpenseRow 
                     id={exp.id}
@@ -447,6 +452,7 @@ export default function ExpensesList() {
         </div>
       )}
 
+      {!loading && records.pagination}
       <BottomNav />
 
       {/* Floating Bulk Action Bar */}
